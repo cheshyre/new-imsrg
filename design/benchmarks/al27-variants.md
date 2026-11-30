@@ -49,7 +49,7 @@ Jobs and node-hours: `design/benchmarks/al27-jobs.md`, section Lead D.
   3.5e-3 / 2.5e-2 MeV.) The core energy of v2 is 0.89 MeV above that of the ODE IMSRG(2) flow, v3's
   7 keV below (section 5.2).
 * **v3 vs v2 operators** (section 5): most elements differ by more than 1e-3 relative (N2LOsat:
-  897341 of 904719 rel-eligible elements, 99.2 %; DN2LOGO 98.8 %); the dominant elements by a median
+  897357 of 904735 rel-eligible elements, 99.2 %; DN2LOGO 98.8 %); the dominant elements by a median
   of 3.8-8.1 % per column (N2LOsat; DN2LOGO 2.7-5.5 %), one-body parts 0.5-6.6 % (DN2LOGO
   0.5-5.7 %). The median is not monotonic in q (FPhipp0p: 11 / 8.6 / 4.8 / 8.9 % at q = 0 / 300 / 600 / 900;
   lower at 600 than at 300 for 31 of 34 columns, higher at 900 than at 300 for 32); the largest |Δ| relative to the largest |ref| of a file occurs at q >= 300 for 32 of 34
