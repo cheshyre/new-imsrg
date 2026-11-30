@@ -7,7 +7,7 @@ domega 0.1, devel writer), unsplit Magnus; **v3** = v2 with split Magnus, `omega
 Flows: one MI250X GCD each (`tools/al27/flows_chain.sh`), emax-14 preparation, emax-10 flow; farms:
 native Omegas, one rank per GCD (`tools/al27/farm_sweep.sh`, `BACKEND=hip`). Run directories (not
 in git): `$IMSRG_WORK/runs/al27/{v1,v2,v3}/<H>/` (flows), `.../farm-native/` (2415 `.snt` per
-farm), `$IMSRG_WORK/runs/al27/scan/` (section 3). Differences: `tools/al27/diff_variants.py`:
+farm; for v2/v3 the complete rewrite `.../farm-native-full/`, section 1), `$IMSRG_WORK/runs/al27/scan/` (section 3). Differences: `tools/al27/diff_variants.py`:
 absolute |Δ| for every element; relative |Δ|/|ref| only for |ref| >= 1e-6 (owner's rule); the
 per-column tables repeat the relative maximum and the count above 1e-3 for the sizeable elements
 with |ref| >= 1e-3 (with the number of such elements), because the relative maxima over elements
@@ -66,10 +66,25 @@ Jobs and node-hours: `design/benchmarks/al27-jobs.md`, section Lead D.
   53.3 node-hours; 153 / 145 GCD-hours of item work). A v3 item
   costs 3.5-8x a v2 item (job 6016727: ~170 BCH terms over 42 Omegas vs ~28 over 2), TCM ~1x (host
   preparation).
-* Writer note: the devel tokyo writer (v2/v3) drops scalar two-body elements below
-  1e-7 x ||O_2b|| (imsrg-devel rule); for TCM (||TCM_2b|| ~ 1e4) that is ~1e-3, so v2/v3 TCM files
-  have ~140 instead of the fork writer's 158 two-body elements (WE-D-1). The NREFT operators are
-  not affected (thresholds <= 1e-7).
+* **Complete v2/v3 files (Lead F, 2026-11-30); sections 4 and 5 use them.** The first v2/v3
+  farms (`farm-native`) were written by the devel tokyo writer, whose cuts are relative to the
+  full emax-10 norms: scalar one- and two-body elements below 1e-7 x ||O_1b|| / ||O_2b||, tensor
+  one-body elements below 1e-7 x the integer tensor norm (tensor two-body: absolute 1e-9). For TCM
+  (||TCM_2b|| ~ 1e4) that cut is ~1e-3 (WE-D-1). The farms were rerun with `output.snt_cutoff =
+  "absolute"` (every element with |v| >= 1e-9 is kept in addition; design/16 section 2.10) into
+  `.../farm-native-full/` (jobs 6041893, 6041894; 4 x 2415 items, 0 failed). Every old file is an
+  exact subset of its new file (`tools/al27/snt_superset.py`: same rows, byte-identical values,
+  same order). Added two-body TCM elements: 16 / 8 (v2 N2LOsat / DN2LOGO) and 18 / 12 (v3), up to
+  1.06e-3. Added NREFT elements: 132 in 97 of the 9656 operator files (at most 2 per file), all <= 6.0e-6 (scalar two-body <= 3.6e-7,
+  tensor one-body <= 6.0e-6, scalar one-body one element of 1.8e-9). The comparison with v1 had
+  listed NREFT elements with sizes up to 3.5e-3 as missing. Those sizes are v1 values: in v2/v3
+  these elements are tiny, through zero crossings in q (DN2LOGO FDelta1p (4,5): 2.7e-5 in v2 and
+  1.1e-6 in v3 at q = 105, sign change between 105 and 120) or odd-rank v1 values affected by the
+  fork bugs. The v1-only elements that are still absent (tensor two-body, |v1| <= 1.3e-5; four
+  tensor one-body ones, |v1| <= 1.1e-7) are below 1e-9 in v2/v3: single q points at a sign change.
+  In the regenerated tables only the element counts and the TCM rows change; the dominant-element
+  statistics (5.1) do not change. The flow directories' `<stem>_TCM.snt`, used in the "Flow
+  directory files" tables, still have the devel cut (WE-F-2).
 
 ## 2. Flows
 
