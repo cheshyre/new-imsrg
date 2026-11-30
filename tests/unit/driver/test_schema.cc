@@ -54,6 +54,7 @@ TEST(DriverSchema, EveryEnumValueRoundTripsThroughItsString) {
   ExpectEnumRoundTrip<OmegaStorage>();
   ExpectEnumRoundTrip<Imsrg3Variant>();
   ExpectEnumRoundTrip<ValenceFileFormat>();
+  ExpectEnumRoundTrip<io::SntCutoff>();
   ExpectEnumRoundTrip<OperatorFileFormat>();
 }
 

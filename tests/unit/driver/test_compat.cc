@@ -172,3 +172,70 @@ TEST(Compat, transform_output_name_uses_effective_options) {
 
 }  // namespace
 }  // namespace imsrg::driver
+
+namespace imsrg::driver {
+namespace {
+
+/// Resolves a minimal config with `lines` as the [output] table and
+/// `run_lines` as the [run] table.
+ResolveResult ResolveOutput(const std::string& lines,
+                            const std::string& run_lines = "") {
+  const std::string text =
+      "[run]\n" + run_lines + "\n[output]\n" + lines +
+      "\n[basis]\nemax = 4\nhw = 16\n[reference]\nnucleus = \"O16\"\n"
+      "[interaction.two_body]\nfile = \"x.me2j\"\ne1max = 14\n";
+  RawTree tree;
+  EXPECT_TRUE(ReadTomlString(text, "test", tree).empty());
+  return Resolve(tree, ResolveOptions{false, false});
+}
+
+TEST(SntCutoff, DefaultIsDevelAndAbsoluteRoundTrips) {
+  const ResolveResult def = ResolveOutput("");
+  EXPECT_EQ(def.config.output.snt_cutoff, io::SntCutoff::kDevel);
+  EXPECT_NE(ToToml(def.config, false).find("snt_cutoff = \"devel\""),
+            std::string::npos);
+  const ResolveResult abs = ResolveOutput("snt_cutoff = \"absolute\"");
+  EXPECT_EQ(abs.config.output.snt_cutoff, io::SntCutoff::kAbsolute);
+  const std::string text = ToToml(abs.config, false);
+  EXPECT_NE(text.find("snt_cutoff = \"absolute\""), std::string::npos);
+  RawTree tree;
+  ASSERT_TRUE(ReadTomlString(text, "rt", tree).empty());
+  const ResolveResult back = Resolve(tree, ResolveOptions{false, false});
+  EXPECT_EQ(back.config.output.snt_cutoff, io::SntCutoff::kAbsolute);
+}
+
+TEST(SntCutoff, UnknownValueIsAnError) {
+  const ResolveResult r = ResolveOutput("snt_cutoff = \"relative\"");
+  EXPECT_TRUE(HasIssueWith(r.issues, "output.snt_cutoff", "relative"));
+}
+
+TEST(SntCutoff, AbsoluteIsRejectedWithTheForkWriter) {
+  const ResolveResult r = ResolveOutput("snt_cutoff = \"absolute\"",
+                                        "compat = \"imsrg_fork_79e9330\"");
+  EXPECT_TRUE(HasIssueWith(r.issues, "output.snt_cutoff", "imsrg-devel"));
+  // The devel default is fine with the fork writer.
+  const ResolveResult ok = ResolveOutput("", "compat = \"imsrg_fork_79e9330\"");
+  EXPECT_FALSE(HasIssueWith(ok.issues, "output.snt_cutoff", ""));
+}
+
+TEST(SntCutoff, HashesDoNotDependOnIt) {
+  RunConfig base = ResolveOutput("").config;
+  base.reference.nucleus = "Al27";
+  base.valence.space = "sd-shell";
+  RunConfig c = base;
+  c.output.snt_cutoff = io::SntCutoff::kAbsolute;
+  EXPECT_EQ(pipeline::FlowConfigHash(c), pipeline::FlowConfigHash(base));
+  EXPECT_EQ(pipeline::PreparationHash(c), pipeline::PreparationHash(base));
+}
+
+TEST(SntCutoff, ReachesTheWriterOptions) {
+  RunConfig c = ResolveOutput("snt_cutoff = \"absolute\"").config;
+  pipeline::OperatorFrame frame;
+  EXPECT_EQ(pipeline::MakeValenceWriteOptions(
+                c, frame, io::ValenceWriteMode::kHamiltonian)
+                .cutoff,
+            io::SntCutoff::kAbsolute);
+}
+
+}  // namespace
+}  // namespace imsrg::driver
