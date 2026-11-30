@@ -98,6 +98,15 @@ Per part, max |Δ| / L2 norm over all items of the rank (M15-1 two-body and zero
 | DN2LOGO | 4 | 5.3e-03 / 1.4e-02 | 0 | 0 |
 | DN2LOGO | 5 | 2.4e-03 / 5.3e-03 | 1.1e-04 / 1.5e-04 | 6.7e-04 / 3.7e-03 |
 
+**Complete v2 files (Lead F, 2026-11-30).** The devel-writer files of these farms (`ctl-none`, like
+the v2 production farm) lack the elements below the devel relative cuts (al27-variants.md section
+1). At the 136 items these are <= 3.9e-9 (DN2LOGO; N2LOsat 2.0e-9; `tools/al27/writer_effect.py`
+on `ctl-none` vs `only-tokyo_writer_fork_79e9330`, raw keys), so the writer column is number
+format (the fork's 7 significant digits, <= 4.4e-7 / 4.0e-7 per raw element, and its absolute
+1e-7 tensor two-body cut, <= 1.0e-7), and the decomposition does not change with the complete v2
+files (`farm-native-full`). TCM, whose devel file lacked elements up to 1.06e-3, is not part of
+these farms.
+
 ## 3. Per-column tables (`compat_decomp.py` output)
 
 Regenerate with `tools/al27/compat_decomp.py --none .../<H>-ctl-none/farm-native --fork
