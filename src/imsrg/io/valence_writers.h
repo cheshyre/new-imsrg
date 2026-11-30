@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <string>
 
+#include "imsrg/io/snt_cutoff.h"
 #include "imsrg/operator/operator.h"
 
 namespace imsrg::io {
@@ -67,6 +68,11 @@ struct ValenceWriteOptions {
       TokyoNumberFormat::kDevel;  ///< `WriteTokyo` only.
   std::string
       version;  ///< Code version string written to the first comment line.
+  /// `WriteTokyo` with `TokyoNumberFormat::kDevel` only: threshold policy
+  /// (`SntCutoff::kAbsolute` additionally keeps every element with
+  /// |v| >= 1e-9). Ignored by `TokyoNumberFormat::kFork79e9330` and by the
+  /// NuShellX writers.
+  SntCutoff cutoff = SntCutoff::kDevel;
 };
 
 /// Options of `WriteTokyo` (same struct as the NuShellX writers).
@@ -93,6 +99,13 @@ using NushellxWriteOptions = ValenceWriteOptions;
 /// decimals, width 16. The stream state of imsrg++ is reproduced, including its
 /// quirk that hbar_omega is printed with 9 significant digits in the one-body
 /// count line and with 16 decimals in the two-body count line.
+///
+/// With `options.cutoff == SntCutoff::kAbsolute` (devel format only) an
+/// element is dropped iff the relative rule above drops it AND |v| < 1e-9:
+/// elements with |v| >= 1e-9 are kept in both parts, also when the norm gates
+/// (||V1|| < 1e-8, ||V2|| < 1e-7) would suppress them. Rows common to both
+/// modes are byte-identical and in the same order. The fork format ignores
+/// `cutoff`.
 ///
 /// `op` must have the host mirrors of the one- and two-body parts up to date.
 /// Cost: O(number of valence two-body matrix elements).

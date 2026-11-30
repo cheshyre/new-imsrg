@@ -634,6 +634,13 @@ void Checker::Output() {
     AddError("V-63", "output.stem",
              "output.stem '" + s + "' must not contain path separators");
   }
+  if (cfg_.output.snt_cutoff != io::SntCutoff::kDevel &&
+      EffectiveCompatOptions(cfg_.run).tokyo_writer_fork_79e9330) {
+    AddError("V-64", "output.snt_cutoff",
+             "output.snt_cutoff = \"absolute\" applies to the imsrg-devel "
+             ".snt writer only; the fork writer "
+             "(run.compat = \"imsrg_fork_79e9330\") has fixed thresholds");
+  }
 }
 
 void Checker::CheckReadable(const std::string& path, const std::string& file) {

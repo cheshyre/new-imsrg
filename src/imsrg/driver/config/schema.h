@@ -30,6 +30,7 @@
 #include "imsrg/driver/config/config_issue.h"
 #include "imsrg/driver/config/phase.h"
 #include "imsrg/driver/operators/operator_request.h"
+#include "imsrg/io/snt_cutoff.h"
 
 namespace imsrg::driver {
 
@@ -278,6 +279,9 @@ IMSRG_DRIVER_ENUM_TRAITS(ValenceFileFormat, "valence file format",
                           Phase::kPlanned},
                          {ValenceFileFormat::kAntoine, "antoine",
                           Phase::kPlanned});
+IMSRG_DRIVER_ENUM_TRAITS(io::SntCutoff, ".snt cutoff",
+                         {io::SntCutoff::kDevel, "devel"},
+                         {io::SntCutoff::kAbsolute, "absolute"});
 IMSRG_DRIVER_ENUM_TRAITS(OperatorFileFormat, "operator file format",
                          {OperatorFileFormat::kNavratil, "navratil"},
                          {OperatorFileFormat::kMiyagi, "miyagi"});
@@ -556,6 +560,9 @@ struct OutputConfig {
       stem;  ///< resolved: <method>_<reference>_<valence>_hw<hw>_e<emax>_A<A>
   std::string flow_file;  ///< resolved: <directory>/<stem>.flow
   ValenceFileFormat valence_file_format = ValenceFileFormat::kTokyo;
+  /// Threshold policy of the imsrg-devel format `.snt` writers
+  /// (`output.snt_cutoff`; not part of any checkpoint/preparation hash).
+  io::SntCutoff snt_cutoff = io::SntCutoff::kDevel;
   bool write_omega = false;
   /// Format of the Omega files of `write_omega`.
   OperatorFileKind omega_format = OperatorFileKind::kNative;

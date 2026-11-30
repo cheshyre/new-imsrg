@@ -193,6 +193,7 @@ io::ValenceWriteOptions MakeValenceWriteOptions(const RunConfig& c,
     o.a_target = static_cast<double>(o.a_ref);
     o.tokyo_format = io::TokyoNumberFormat::kFork79e9330;
   }
+  o.cutoff = c.output.snt_cutoff;
   o.version =
       c.provenance.version.empty() ? "imsrg" : "imsrg " + c.provenance.version;
   return o;
@@ -236,6 +237,7 @@ void WriteTensorSnt(const std::filesystem::path& path, op::Operator O,
   t.z_ref = v.z_ref;
   t.a_target = v.a_target;
   t.version = v.version;
+  t.cutoff = v.cutoff;
   io::WriteTensorTokyo(path, O, t);
 }
 

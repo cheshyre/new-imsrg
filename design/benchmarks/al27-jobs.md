@@ -42,6 +42,23 @@ Node-hours = nodes x elapsed (Frontier bills whole nodes for the job length).
 
 Lead D total (2026-11-27 18:30 - 21:05 EST): ~68.8 node-hours (v3 farm 53.3, v2 farm 9.8, flows and scans 3.4, checks 2.3).
 
+## Lead F (complete v2/v3 .snt)
+
+Branch feature/al27-snt-complete; binary frontier-hip of the branch (`output.snt_cutoff =
+"absolute"`, design/16 section 2.10). Runs: `runs/al27/snt-check/` (step 2),
+`runs/al27/{v2,v3}/<H>/farm-native-full/` (step 3).
+
+| Job id | Purpose | Nodes | Partition | Elapsed | Node-hours | Result |
+|---|---|---|---|---|---|---|
+| 6041776 | al27-snt-check: 8 items per spec (TCM, the elements missing before, spare items) from the v2 N2LOsat, v3 N2LOsat, v3 DN2LOGO Omegas, absolute cutoff (GPU) | 3 | batch | 00:14:38 | 0.73 | 24 items, 0 failed; every old row present byte-identical (snt_superset.py); TCM +12-18 2b rows (<= 1.06e-3), others <= 1.1e-6; all v1-only elements recovered |
+| 6041893 | al27-v2-farm-full: v2 native farms, both H, absolute cutoff, into farm-native-full (2 x 2415 items, TCM first, 15 nodes each, GPU) | 30 | batch | 00:19:36 | 9.8 | 4,830 items, 0 failed; every old file an exact subset (0 FAIL); added: TCM 2b 16 / 8 rows (<= 1.06e-3), scalar 2b 20 / 11 (<= 3.6e-7), tensor 1b 15 / 21 (<= 6.3e-7), scalar 1b 1 / 0 (N2LOsat / DN2LOGO) |
+| 6041894 | al27-v3-farm-full: v3 native farms, both H, absolute cutoff, into farm-native-full (2 x 2415 items, TCM first, 40 nodes each, GPU) | 80 | batch | 00:40:09 | 53.5 | 4,830 items, 0 failed; every old file an exact subset (0 FAIL); added: TCM 2b 18 / 12 rows (<= 1.03e-3), scalar 2b 9 / 15 (<= 1.0e-7), tensor 1b 15 / 25 (<= 6.0e-6) (N2LOsat / DN2LOGO); the 24 step-2 files byte-identical to the farm's |
+| 6042200 | al27-tarball-v2-full: al27_v2.tar.zst rebuilt with farm-native-full (tools/al27/rebuild_tarballs.sh v2) | 1 | batch | 00:01:50 | 0.03 | zstd -t OK, 4,830 farm-native-full files, 2.0 GB, sha256 0862c870...; v1/v3 checksums unchanged |
+| 6042476 | al27-v3-full-post (afterok 6041894): superset check, diff_variants / dominant_rel for v3 vs v2 (complete files), al27_v3.tar.zst rebuild | 1 | batch | 00:03:15 | 0.05 | checks 0 FAIL; tables regenerated; al27_v3.tar.zst 4.3 GB, zstd -t OK, 4,830 farm-native-full files, sha256 98bed44d... |
+
+Lead F total (2026-11-30 14:45 - 17:20 EST): 64.2 node-hours (v3 farm 53.5, v2 farm 9.8, check 0.7,
+post-processing and tarballs 0.1); dev chain imsrg-f (one node) not included.
+
 ## Development chains (`tools/al27/alloc_chain.sh`, one node each)
 
 From sacct (2026-11-26 22:00 to 2026-11-27 23:45 EST; the chains were stopped afterwards):

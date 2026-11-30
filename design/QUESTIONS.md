@@ -1629,6 +1629,10 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   **Assumed:** keep the devel rule (v2/v3 use the devel writer by decision of Brief B); the
   difference reports count such elements as "only in ref". Owner: an absolute threshold for
   operators in the default writer?
+  **Lead F (2026-11-30):** `output.snt_cutoff = "absolute"` (design/16 section 2.10, V-64) keeps
+  every element >= 1e-9 in addition to the devel rule; the v2/v3 farms were rerun with it into
+  `runs/al27/{v2,v3}/<H>/farm-native-full/` (the old `farm-native` files are exact subsets). The
+  default stays `"devel"` (WE-F-1).
 * **WE-D-2** (lead D, ODE stage end) - With `imsrg.method = "flow"` (dopri5) the stage-1 flow of
   the 27Al scan reached |eta| = 1e-3 at s ~ 14 but integrated on to smax = 100 at constant E0
   (|eta| hovering at 1.0e-3 +- 3e-6): the criterion appears to be checked so that values just
@@ -1670,3 +1674,18 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   compat profile list; `test_compat.cc:138` does not show that `fork_step_defaults` changes
   `FlowConfigHash`; `transform.skip_existing` (`transform_task.cc:366`) does not compare compat
   options. **Assumed:** (1)-(2) fixed during the weekend (feature/al27-restart-followups), (3) later. (1)-(2) done in fdd47e5.
+
+## 27Al weekend, Lead F (complete v2/v3 .snt files), 2026-11-30
+
+* **WE-F-1** (lead F, default of `output.snt_cutoff`) - The new key defaults to `"devel"`
+  (imsrg-devel thresholds, bit for bit), so existing configurations and goldens are unchanged;
+  `"absolute"` is opt-in (the v2/v3 `farm-native-full` reruns set it). **Assumed:** keep `"devel"`
+  as the default. Owner: make `"absolute"` the default for operator files (the relative cut drops
+  TCM two-body elements up to ~1e-3; for the NREFT operators the devel files lacked only elements
+  <= 1.1e-6 in the step-2 check)?
+* **WE-F-2** (lead F, TCM in the flow directories) - The flows wrote `<stem>_TCM.snt` into the
+  v2/v3 flow directories with the devel cut (12-18 two-body elements up to ~1e-3 missing); these
+  files were left untouched (no writes under the existing run trees). The complete TCM is the
+  farm's `farm-native-full/<stem>_TCM.snt` (the farm TCM equals the flow TCM digit for digit, Lead
+  D). **Assumed:** use the farm copy; the "Flow directory files" tables of
+  design/benchmarks/al27-variants.md still compare the flow-directory TCM.
