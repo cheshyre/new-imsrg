@@ -28,11 +28,11 @@ v2/v3 farms used the imsrg-devel writer: relative cuts against full emax-10 norm
   across families/L/q (free: the node time is set by TCM).
 
 ## Tasks
-- [ ] 1. writer option (implementer, feature/al27-snt-cutoff) + CI frontier-cpu
-- [ ] check tool snt_superset.py (implementer, feature/al27-snt-superset)
+- [x] 1. writer option (feature/al27-snt-cutoff 83b0de8, merged 794fa6d; V-64; CI PASS on its branch); CI of the merged branch running (log runs/al27/snt-check/logs/ci-frontier-cpu-edc0bb5.log)
+- [x] check tool snt_superset.py (feature/al27-snt-superset e70644b, merged edc0bb5; 11 tests; OLD = NEW trial on v2 N2LOsat: 0 FAIL, 2.8 s with 32 jobs)
 - [x] farm_sweep.sh OUT_<i>/EXTRA_SETS/LOGDIR (dry-run checked)
-- [ ] frontier-hip build of this branch (imsrg-f)
-- [ ] 2. check job (snt-check/{v2/N2LOsat,v3/N2LOsat,v3/DN2LOGO}, work lists there) + interim report
+- [x] frontier-hip build of this branch at edc0bb5 (build/frontier-hip; config with the key validates)
+- [ ] 2. check job 6041776 (submitted 14:45) (snt-check/{v2/N2LOsat,v3/N2LOsat,v3/DN2LOGO}, work lists there) + interim report
 - [ ] 3. v2 farm (30 nodes, TCM first) and v3 farm (80 nodes) into farm-native-full; acceptance
 - [ ] 4. reports, tarballs, addendum, jobs table
 

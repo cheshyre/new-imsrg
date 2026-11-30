@@ -42,6 +42,16 @@ Node-hours = nodes x elapsed (Frontier bills whole nodes for the job length).
 
 Lead D total (2026-11-27 18:30 - 21:05 EST): ~68.8 node-hours (v3 farm 53.3, v2 farm 9.8, flows and scans 3.4, checks 2.3).
 
+## Lead F (complete v2/v3 .snt)
+
+Branch feature/al27-snt-complete; binary frontier-hip of the branch (`output.snt_cutoff =
+"absolute"`, design/16 section 2.10). Runs: `runs/al27/snt-check/` (step 2),
+`runs/al27/{v2,v3}/<H>/farm-native-full/` (step 3).
+
+| Job id | Purpose | Nodes | Partition | Elapsed | Node-hours | Result |
+|---|---|---|---|---|---|---|
+| 6041776 | al27-snt-check: 8 items per spec (TCM, the elements missing before, spare items) from the v2 N2LOsat, v3 N2LOsat, v3 DN2LOGO Omegas, absolute cutoff (GPU) | 3 | batch | | | |
+
 ## Development chains (`tools/al27/alloc_chain.sh`, one node each)
 
 From sacct (2026-11-26 22:00 to 2026-11-27 23:45 EST; the chains were stopped afterwards):
