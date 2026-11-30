@@ -45,7 +45,7 @@ v2/v3 farms used the imsrg-devel writer: relative cuts against full emax-10 norm
   3.5e-3 (odd rank, fork bugs); FM0p_405 nn element (4 5 4 5 J=4): v1 -1.009e-4, v2 -1.012e-4,
   v3 +1.03e-7 (zero crossing shifted; at q = 150 v3 = ODE IMSRG(2) to 0.1 %: 1.8010e-3 vs
   1.8028e-3, v2 1.9404e-3). (snt-check/{v2/N2LOsat,v3/N2LOsat,v3/DN2LOGO}, work lists there) + interim report
-- [ ] 3. submitted 15:03: v2 6041893 (30 nodes, walltime 0:45), v3 6041894 (80 nodes, 1:20); logs runs/al27/snt-full-logs; work lists farm-native-full/work.txt (TCM first). v2 farm (30 nodes, TCM first) and v3 farm (80 nodes) into farm-native-full; acceptance
+- [ ] 3. submitted 15:03: v2 6041893 (30 nodes, walltime 0:45), v3 6041894 (80 nodes, 1:20); logs runs/al27/snt-full-logs; work lists farm-native-full/work.txt (TCM first). v2 done (19:36, 0 failed, superset check 0 FAIL: runs/al27/snt-full-check/superset-v2-*.md; v1-only still missing: tensor 2b 28 / 22 elements, |v1| <= 1.3e-5, and 2 tensor 1b (N2LOsat, |v1| <= 1.1e-7): single q points where the v2 value crosses zero (< 1e-9), e.g. N2LOsat FSigmap3n q = 15 / 30 / 45: -9.6e-7 / absent / +1.3e-5). v2 farm (30 nodes, TCM first) and v3 farm (80 nodes) into farm-native-full; acceptance
 - [ ] 4. reports, tarballs, addendum, jobs table
 
 ## Launch commands
