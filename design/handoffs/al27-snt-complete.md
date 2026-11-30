@@ -45,7 +45,7 @@ v2/v3 farms used the imsrg-devel writer: relative cuts against full emax-10 norm
   3.5e-3 (odd rank, fork bugs); FM0p_405 nn element (4 5 4 5 J=4): v1 -1.009e-4, v2 -1.012e-4,
   v3 +1.03e-7 (zero crossing shifted; at q = 150 v3 = ODE IMSRG(2) to 0.1 %: 1.8010e-3 vs
   1.8028e-3, v2 1.9404e-3). (snt-check/{v2/N2LOsat,v3/N2LOsat,v3/DN2LOGO}, work lists there) + interim report
-- [ ] 3. (submitting 15:05) v2 farm (30 nodes, TCM first) and v3 farm (80 nodes) into farm-native-full; acceptance
+- [ ] 3. submitted 15:03: v2 6041893 (30 nodes, walltime 0:45), v3 6041894 (80 nodes, 1:20); logs runs/al27/snt-full-logs; work lists farm-native-full/work.txt (TCM first). v2 farm (30 nodes, TCM first) and v3 farm (80 nodes) into farm-native-full; acceptance
 - [ ] 4. reports, tarballs, addendum, jobs table
 
 ## Launch commands
@@ -59,3 +59,14 @@ BACKEND=hip NODES_1=1 NODES_2=1 NODES_3=1 WALLTIME=00:40:00 JOB_NAME=al27-snt-ch
   $R/v3/N2LOsat:N2LOsat_omegas.toml:check:$C/v3/N2LOsat/work.txt \
   $R/v3/DN2LOGO:DN2LOGO_omegas.toml:check:$C/v3/DN2LOGO/work.txt
 ```
+
+Step 3 (submitted 15:03, binary build/frontier-hip at edc0bb5 copied into each farm-native-full):
+```
+BACKEND=hip NODES_1=15 NODES_2=15 WALLTIME=00:45:00 JOB_NAME=al27-v2-farm-full \
+  EXTRA_SETS=output.snt_cutoff=absolute LOGDIR=$IMSRG_WORK/runs/al27/snt-full-logs \
+  tools/al27/farm_sweep.sh $R/v2/N2LOsat:N2LOsat_omegas.toml:native-full \
+  $R/v2/DN2LOGO:DN2LOGO_omegas.toml:native-full
+# v3: the same with v3, NODES 40 + 40, WALLTIME=01:20:00, JOB_NAME=al27-v3-farm-full
+```
+Failures: rerun with SPEC=FLOW:MANIFEST:native-full:FLOW/farm-native-full/failed-<jobtag>-s<k>.txt.
+Acceptance: `snt_superset.py --old <H>/farm-native --new <H>/farm-native-full --v1 v1/<H>/farm-native`.
