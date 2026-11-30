@@ -1,4 +1,4 @@
-# Prompt for the session after the 27Al weekend run (draft of 2026-11-27, final by 2026-11-30)
+# Prompt for the session after the 27Al weekend run (final, 2026-11-30)
 
 The 27Al weekend run (2026-11-26 22:00 to 2026-11-30 10:00 EST) is over; its report is
 `design/reports/2026-11-27-weekend.md` and its prompt is in the git history of this file. The next
@@ -25,15 +25,17 @@ present for an interview. Follow `AGENTS.md`, `CLAUDE.md` and the interview styl
 §4, `design/benchmarks/al27-restart.md`, `design/benchmarks/al27-jobs.md`, the section "Added during
 the 27Al weekend" at the end of `design/QUESTIONS.md`, D61-D78.
 
-## State (develop after the weekend)
+## State (develop after the weekend; last CI PASS frontier-cpu on a41a121, 2026-11-30)
 
 * v1 (fork compat) reproduces every archived `.snt` element: ≤ 1e-9 (native Omegas), ≤ 1e-6
   (ME2JP); v2 and v3 complete for both Hamiltonians; results and one tarball per variant in
   `$IMSRG_WORK/runs/al27/` (`al27_v{1,2,3}.tar.zst`, `al27_tarballs.sha256`).
 * v3 - v2 (E0 -0.47 / +0.08 MeV; dominant operator elements a median 4-9 %) is the truncation error
   of the unsplit Magnus(2) flow: ODE IMSRG(2) flows from the same H_0 agree with v3 to 15.5 / 2.2 keV.
+* v2 - v1 operator-side is the emulated fork bugs (M15-1, AL-F1), measured per compat option.
 * GPU production path (flows one per GCD, farm on GCDs), NAT |occupation| default, D72 tensor norm,
-  restarts from `prepared/` H_0 with a SIGTERM checkpoint, per-item farm log; ~270 node-hours used.
+  restarts from `prepared/` H_0 with a SIGTERM checkpoint (bit-identical at emax 10 on a GPU),
+  per-item farm log; ~356 node-hours used (276 in jobs, 79 in development allocations).
 
 ## Interview agenda (ask, record answers in QUESTIONS.md and decisions as D79+)
 
@@ -41,12 +43,17 @@ the 27Al weekend" at the end of `design/QUESTIONS.md`, D61-D78.
 2. The variants report: is the v3-vs-v2 explanation (Magnus(2) truncation, ODE reference) convincing;
    which variant should future production use (v3 with omega_norm_max 0.25 and domega 0.1, or a
    smaller domega; v3's step error is 1-8 keV)?
-3. The v2-vs-v1 tensor differences (up to 0.10, attributed to the emulated fork bugs M15-1/AL-F1 by
-   their pattern): is a cleaner decomposition (one compat switch at a time) wanted?
+3. The v2-vs-v1 tensor differences (up to 0.10), measured one compat option at a time (lead E,
+   al27-variants.md §4.3, al27-variants-decomposition.md): M15-1 is the largest part at every rank
+   L >= 1 (one-body only), AL-F1 adds 1b/2b changes for odd L, the rest is ≤ 2.6e-6; scalar columns
+   differ through the flow alone. Accepted? Should the ODE flow learn to carry tensor operators
+   (WE-E-1) so the ODE check covers them?
 4. WE-D-1: should the devel tokyo writer keep TCM two-body elements below its relative threshold?
-5. Open weekend questions (WE-A-*, WE-B-*, B-T3-*, WE-C-*, WE-D-*, WE-O-1, WE-R-*) and the items
+5. Open weekend questions (WE-A-*, WE-B-*, B-T3-*, WE-C-*, WE-D-*, WE-E-1, WE-O-1, WE-O-2 (3), WE-R-*) and the items
    deferred to after the weekend (atan device tolerance, CPU preset switch, KK compile check, AL-B3,
-   AL-A-Q1, WE-A-1 hip-run CI stopping before the integration tests).
+   AL-A-Q1, WE-A-1 hip-run CI stopping before the integration tests); the pre-weekend leftovers
+   listed at the end of the weekend report (branch `feature/al27-alf1-odd-rank`, three agent clones
+   with unpushed work): keep or discard?
 6. The next milestone (`design/40-roadmap.md`): what follows 27Al.
 
 ## Rules
