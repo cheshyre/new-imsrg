@@ -32,8 +32,20 @@ v2/v3 farms used the imsrg-devel writer: relative cuts against full emax-10 norm
 - [x] check tool snt_superset.py (feature/al27-snt-superset e70644b, merged edc0bb5; 11 tests; OLD = NEW trial on v2 N2LOsat: 0 FAIL, 2.8 s with 32 jobs)
 - [x] farm_sweep.sh OUT_<i>/EXTRA_SETS/LOGDIR (dry-run checked)
 - [x] frontier-hip build of this branch at edc0bb5 (build/frontier-hip; config with the key validates)
-- [ ] 2. check job 6041776 (submitted 14:45) (snt-check/{v2/N2LOsat,v3/N2LOsat,v3/DN2LOGO}, work lists there) + interim report
-- [ ] 3. v2 farm (30 nodes, TCM first) and v3 farm (80 nodes) into farm-native-full; acceptance
+- [x] 2. check job 6041776 (3 nodes, 14:38, 24 items, 0 failed); CI PASS frontier-cpu at edc0bb5.
+  `snt_superset.py` (runs/al27/snt-check/superset-*.md/.tsv): (a) 0 FAIL: every row of the 24 old
+  files present with byte-identical text, same order, same header/zero-body line. (b) added rows:
+  TCM 2b 16 / 18 / 12 (v2 N2LOsat / v3 N2LOsat / v3 DN2LOGO), largest 1.06e-3 / 1.03e-3 / 8.4e-4;
+  tensor 1b: v2 N2LOsat FSigmap3n_75 2 rows (max 4.0e-7), v3 DN2LOGO FDelta1p_105 2 rows (max
+  1.1e-6); scalar 2b: v3 N2LOsat FM0p_405 1 row (1.03e-7), v3 DN2LOGO FPhipp0p_120 2 rows (max
+  3.4e-8); the 16 spare items: nothing added. (c) every element present in v1 but missing before
+  is present now (only exact zeros of the fork's FM0p_0 2b, |v1| <= 6e-17, stay absent). Apart
+  from TCM the missing elements are small IN v2/v3: the quoted sizes were v1 values. FDelta1p (4,5)
+  (DN2LOGO) crosses zero near q = 105-110 in v2 and v3 (v2: 2.7e-5 at 105, v3 1.1e-6), while v1 has
+  3.5e-3 (odd rank, fork bugs); FM0p_405 nn element (4 5 4 5 J=4): v1 -1.009e-4, v2 -1.012e-4,
+  v3 +1.03e-7 (zero crossing shifted; at q = 150 v3 = ODE IMSRG(2) to 0.1 %: 1.8010e-3 vs
+  1.8028e-3, v2 1.9404e-3). (snt-check/{v2/N2LOsat,v3/N2LOsat,v3/DN2LOGO}, work lists there) + interim report
+- [ ] 3. (submitting 15:05) v2 farm (30 nodes, TCM first) and v3 farm (80 nodes) into farm-native-full; acceptance
 - [ ] 4. reports, tarballs, addendum, jobs table
 
 ## Launch commands

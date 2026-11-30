@@ -50,7 +50,7 @@ Branch feature/al27-snt-complete; binary frontier-hip of the branch (`output.snt
 
 | Job id | Purpose | Nodes | Partition | Elapsed | Node-hours | Result |
 |---|---|---|---|---|---|---|
-| 6041776 | al27-snt-check: 8 items per spec (TCM, the elements missing before, spare items) from the v2 N2LOsat, v3 N2LOsat, v3 DN2LOGO Omegas, absolute cutoff (GPU) | 3 | batch | | | |
+| 6041776 | al27-snt-check: 8 items per spec (TCM, the elements missing before, spare items) from the v2 N2LOsat, v3 N2LOsat, v3 DN2LOGO Omegas, absolute cutoff (GPU) | 3 | batch | 00:14:38 | 0.73 | 24 items, 0 failed; every old row present byte-identical (snt_superset.py); TCM +12-18 2b rows (<= 1.06e-3), others <= 1.1e-6; all v1-only elements recovered |
 
 ## Development chains (`tools/al27/alloc_chain.sh`, one node each)
 
