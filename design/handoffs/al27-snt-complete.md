@@ -45,12 +45,13 @@ v2/v3 farms used the imsrg-devel writer: relative cuts against full emax-10 norm
   3.5e-3 (odd rank, fork bugs); FM0p_405 nn element (4 5 4 5 J=4): v1 -1.009e-4, v2 -1.012e-4,
   v3 +1.03e-7 (zero crossing shifted; at q = 150 v3 = ODE IMSRG(2) to 0.1 %: 1.8010e-3 vs
   1.8028e-3, v2 1.9404e-3). (snt-check/{v2/N2LOsat,v3/N2LOsat,v3/DN2LOGO}, work lists there) + interim report
-- [ ] 3. submitted 15:03: v2 6041893 (30 nodes, walltime 0:45), v3 6041894 (80 nodes, 1:20); logs runs/al27/snt-full-logs; work lists farm-native-full/work.txt (TCM first). v2 done (19:36, 0 failed, superset check 0 FAIL: runs/al27/snt-full-check/superset-v2-*.md; v1-only still missing: tensor 2b 28 / 22 elements, |v1| <= 1.3e-5, and 2 tensor 1b (N2LOsat, |v1| <= 1.1e-7): single q points where the v2 value crosses zero (< 1e-9), e.g. N2LOsat FSigmap3n q = 15 / 30 / 45: -9.6e-7 / absent / +1.3e-5). v2 farm (30 nodes, TCM first) and v3 farm (80 nodes) into farm-native-full; acceptance
-- [ ] 4. reports, tarballs, addendum, jobs table
+- [x] 3. submitted 15:03: v2 6041893 (30 nodes, walltime 0:45), v3 6041894 (80 nodes, 1:20); logs runs/al27/snt-full-logs; work lists farm-native-full/work.txt (TCM first). v2 done (19:36, 0 failed, superset check 0 FAIL: runs/al27/snt-full-check/superset-v2-*.md; v1-only still missing: tensor 2b 28 / 22 elements, |v1| <= 1.3e-5, and 2 tensor 1b (N2LOsat, |v1| <= 1.1e-7): single q points where the v2 value crosses zero (< 1e-9), e.g. N2LOsat FSigmap3n q = 15 / 30 / 45: -9.6e-7 / absent / +1.3e-5). v2 farm (30 nodes, TCM first) and v3 farm (80 nodes) into farm-native-full; acceptance
+- [x] 4. reports, tarballs, addendum, jobs table
   - [x] v2 vs v1 tables spliced (6100c08); dominant_rel identical on old and new v2 files
   - [x] v2 tarball (job 6042200, sha256 0862c870...)
   - [x] v3 farm done (40:09, 0 failed); superset check 0 FAIL (login-node run, runs/al27/snt-full-check/login/; 4 processes, seconds); step-2 files byte-identical to the farm's
-  - [ ] post job 6042476 (afterok): check, v3 vs v2 sources, v3 tarball; then: v3 vs v2 tables, 5.1 text, decomposition note, v3 tarball, addendum
+  - [x] post job 6042476 (afterok, 3:15): check 0 FAIL, v3 vs v2 sources, v3 tarball (sha256 98bed44d...)
+  - [x] al27-variants.md 4.1/5.3 spliced, 5.1 counts and section 1 updated (93 kB); decomposition note; weekend-report addendum; jobs table (Lead F total 64.2 node-hours) v3 vs v2 tables, 5.1 text, decomposition note, v3 tarball, addendum
 
 ## Launch commands
 Step 2 (after the hip build):
@@ -74,3 +75,9 @@ BACKEND=hip NODES_1=15 NODES_2=15 WALLTIME=00:45:00 JOB_NAME=al27-v2-farm-full \
 ```
 Failures: rerun with SPEC=FLOW:MANIFEST:native-full:FLOW/farm-native-full/failed-<jobtag>-s<k>.txt.
 Acceptance: `snt_superset.py --old <H>/farm-native --new <H>/farm-native-full --v1 v1/<H>/farm-native`.
+
+## State at hand-back (2026-11-30 ~17:35 EST)
+All four steps are done. Run outputs: runs/al27/snt-check (step 2), runs/al27/{v2,v3}/<H>/farm-native-full
+(step 3), runs/al27/snt-full-check (acceptance: superset-*.md/.tsv; login/ = the same v3 check run on
+the login node), runs/al27/variants-md-full (regenerated report sources; old/ = the same tools on the
+old farm-native files). Open: WE-F-1 (default of output.snt_cutoff), WE-F-2 (flow-directory TCM).
