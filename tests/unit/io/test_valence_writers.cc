@@ -21,6 +21,7 @@
 #include "imsrg/base/error.h"
 #include "imsrg/basis/model_space.h"
 #include "imsrg/io/valence_writers.h"
+#include "imsrg/operator/norms.h"
 #include "imsrg/operator/operator_dump.h"
 
 namespace imsrg {
@@ -283,6 +284,171 @@ TEST(ValenceWritersFork, FPhipp0nByteForByte) {
 }
 TEST(ValenceWritersFork, TcmByteForByte) {
   CheckForkRoundTrip("intTCM", io::ValenceWriteMode::kIsospinAveragedOperator);
+}
+
+// ---------------------------------------------------------- SntCutoff ---
+
+/// Rows of a devel-format scalar .snt file after "! interaction".
+struct SntRows {
+  std::vector<std::string> one, two;
+  std::size_t count1 = 0, count2 = 0;
+};
+
+SntRows ParseRows(const std::string& path) {
+  const auto lines = ReadLines(path);
+  std::size_t i = 0;
+  while (i < lines.size() && lines[i] != "! interaction") ++i;
+  SntRows r;
+  ++i;
+  r.count1 = std::stoul(Tokens(lines[i++])[0]);
+  for (std::size_t k = 0; k < r.count1; ++k) r.one.push_back(lines[i++]);
+  r.count2 = std::stoul(Tokens(lines[i++])[0]);
+  for (std::size_t k = 0; k < r.count2; ++k) r.two.push_back(lines[i++]);
+  EXPECT_EQ(i, lines.size());
+  return r;
+}
+
+io::ValenceWriteOptions CutoffOptions(io::SntCutoff cutoff) {
+  io::ValenceWriteOptions opt;
+  opt.e1max = 2;
+  opt.e2max = 4;
+  opt.e3max = 6;
+  opt.hbar_omega = 16.0;
+  opt.a_ref = 16;
+  opt.z_ref = 8;
+  opt.a_target = 16.0;
+  opt.version = "test";
+  opt.cutoff = cutoff;
+  return opt;
+}
+
+SntRows WriteRows(const op::Operator& op, io::SntCutoff cutoff,
+                  io::TokyoNumberFormat format, const std::string& tag) {
+  io::ValenceWriteOptions opt = CutoffOptions(cutoff);
+  opt.tokyo_format = format;
+  const fs::path out = fs::temp_directory_path() / ("imsrg_cutoff_" + tag);
+  io::WriteTokyo(out, op, opt);
+  SntRows r = ParseRows(out.string());
+  std::error_code ec;
+  fs::remove(out, ec);
+  return r;
+}
+
+/// Every row of `sub` appears in `super`, byte-identical, in the same order.
+void ExpectOrderedSubset(const std::vector<std::string>& sub,
+                         const std::vector<std::string>& super) {
+  std::size_t j = 0;
+  for (const std::string& row : sub) {
+    while (j < super.size() && super[j] != row) ++j;
+    ASSERT_LT(j, super.size()) << "row missing: " << row;
+    ++j;
+  }
+}
+
+/// All rows with |value| >= 1e-9 (last token).
+std::size_t CountAbove(const std::vector<std::string>& rows) {
+  std::size_t n = 0;
+  for (const auto& r : rows)
+    if (std::abs(std::stod(Tokens(r).back())) >= 1.0e-9) ++n;
+  return n;
+}
+
+struct CutoffFixture {
+  std::shared_ptr<const basis::ModelSpace> ms;
+  std::vector<OrbitIndex> prot;
+  OrbitIndex pa, pb, ps, na, nb;
+  op::Operator op;
+  CutoffFixture() {
+    basis::BasisTruncation tr;
+    tr.emax = 2;
+    ms = basis::ModelSpace::FromNames(tr, 16.0, "O16", "sd-shell");
+    for (const OrbitIndex o : ms->partition().valence())
+      if (ms->basis().orbit(o).tz2.twice == -1) prot.push_back(o);
+    pa = prot[0];
+    pb = prot[1];
+    ps = prot[2];
+    na = OrbitIndex{pa.value() + 1};
+    nb = OrbitIndex{pb.value() + 1};
+    op = op::Operator(ms, op::OperatorSpec::Scalar(2, Hermiticity::kHermitian));
+  }
+};
+
+TEST(ValenceWritersCutoff, AbsoluteKeepsEverythingAboveOneNano) {
+  CutoffFixture f;
+  f.op.one_body().set(f.pa, f.pa, 1.0);
+  f.op.two_body().set_normalized(f.pa, f.nb, f.pa, f.nb, TwoJ(4), 1.0);
+  const double thr1 = 1.0e-7 * op::OneBodyNorm(f.op);
+  const double thr2 = 1.0e-7 * op::TwoBodyNorm(f.op);
+  ASSERT_GT(thr1, 1.0e-8);
+  ASSERT_GT(thr2, 1.0e-8);
+  // One body: below both cuts (5e-10), between the cuts (2e-9, 0.5 thr),
+  // above the relative cut (2 thr).
+  f.op.one_body().set(f.pb, f.pb, 5.0e-10);
+  f.op.one_body().set(f.ps, f.ps, 2.0e-9);
+  f.op.one_body().set(f.na, f.na, 0.5 * thr1);
+  f.op.one_body().set(f.nb, f.nb, 2.0 * thr1);
+  // Two body, same pattern (and a negative value).
+  f.op.two_body().set_normalized(f.pa, f.pa, f.pa, f.pa, TwoJ(0), 5.0e-10);
+  f.op.two_body().set_normalized(f.pa, f.pa, f.pa, f.pa, TwoJ(4), 2.0e-9);
+  f.op.two_body().set_normalized(f.pb, f.pb, f.pb, f.pb, TwoJ(0), 0.5 * thr2);
+  f.op.two_body().set_normalized(f.pb, f.pb, f.pb, f.pb, TwoJ(4), 2.0 * thr2);
+  f.op.two_body().set_normalized(f.pb, f.nb, f.pb, f.nb, TwoJ(2), -3.0e-9);
+
+  const auto kDevel = io::TokyoNumberFormat::kDevel;
+  const SntRows d = WriteRows(f.op, io::SntCutoff::kDevel, kDevel, "d1");
+  const SntRows a = WriteRows(f.op, io::SntCutoff::kAbsolute, kDevel, "a1");
+  EXPECT_EQ(d.one.size(), 2u);
+  EXPECT_EQ(d.two.size(), 2u);
+  EXPECT_EQ(a.one.size(), 4u);
+  EXPECT_EQ(a.two.size(), 5u);
+  EXPECT_EQ(a.count1, a.one.size());
+  EXPECT_EQ(a.count2, a.two.size());
+  EXPECT_EQ(a.one.size(), CountAbove(a.one));
+  EXPECT_EQ(a.two.size(), CountAbove(a.two));
+  ExpectOrderedSubset(d.one, a.one);
+  ExpectOrderedSubset(d.two, a.two);
+  // Devel mode is the default and unchanged by the field.
+  io::ValenceWriteOptions def;
+  EXPECT_EQ(def.cutoff, io::SntCutoff::kDevel);
+}
+
+TEST(ValenceWritersCutoff, AbsoluteBypassesTheNormGates) {
+  CutoffFixture f;
+  f.op.one_body().set(f.pa, f.pa, 3.0e-9);
+  f.op.one_body().set(f.pb, f.pb, 5.0e-10);
+  f.op.two_body().set_normalized(f.pa, f.nb, f.pa, f.nb, TwoJ(4), 3.0e-9);
+  f.op.two_body().set_normalized(f.pa, f.pa, f.pa, f.pa, TwoJ(0), 5.0e-10);
+  ASSERT_LT(op::OneBodyNorm(f.op), 1.0e-8);
+  ASSERT_LT(op::TwoBodyNorm(f.op), 1.0e-7);
+  const auto kDevel = io::TokyoNumberFormat::kDevel;
+  const SntRows d = WriteRows(f.op, io::SntCutoff::kDevel, kDevel, "d2");
+  const SntRows a = WriteRows(f.op, io::SntCutoff::kAbsolute, kDevel, "a2");
+  EXPECT_EQ(d.count1, 0u);
+  EXPECT_EQ(d.count2, 0u);
+  EXPECT_EQ(a.count1, 1u);
+  EXPECT_EQ(a.count2, 1u);
+  EXPECT_NE(a.one[0].find("0.0000000030000000"), std::string::npos);
+  EXPECT_NE(a.two[0].find("0.0000000030000000"), std::string::npos);
+}
+
+TEST(ValenceWritersCutoff, ForkFormatIgnoresTheCutoff) {
+  CutoffFixture f;
+  f.op.one_body().set(f.pa, f.pa, 1.0);
+  f.op.one_body().set(f.ps, f.ps, 2.0e-9);
+  f.op.two_body().set_normalized(f.pa, f.nb, f.pa, f.nb, TwoJ(4), 1.0);
+  f.op.two_body().set_normalized(f.pa, f.pa, f.pa, f.pa, TwoJ(4), 2.0e-9);
+  const auto kFork = io::TokyoNumberFormat::kFork79e9330;
+  io::ValenceWriteOptions a = CutoffOptions(io::SntCutoff::kAbsolute);
+  io::ValenceWriteOptions d = CutoffOptions(io::SntCutoff::kDevel);
+  a.tokyo_format = d.tokyo_format = kFork;
+  const fs::path pa = fs::temp_directory_path() / "imsrg_cutoff_fork_a.snt";
+  const fs::path pd = fs::temp_directory_path() / "imsrg_cutoff_fork_d.snt";
+  io::WriteTokyo(pa, f.op, a);
+  io::WriteTokyo(pd, f.op, d);
+  EXPECT_EQ(ReadLines(pa), ReadLines(pd));
+  std::error_code ec;
+  fs::remove(pa, ec);
+  fs::remove(pd, ec);
 }
 
 TEST(ValenceWriters, UnwritablePathThrows) {

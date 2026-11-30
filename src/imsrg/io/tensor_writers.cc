@@ -123,9 +123,11 @@ void WriteTensorTokyo(std::ostream& out, const op::Operator& op,
     if (!std::isfinite(norm1b)) norm1b = op::OneBodyNorm(op);
   }
   const double norm2b = fork ? 0.0 : op::TwoBodyNorm(op);
+  const bool absolute = !fork && options.cutoff == SntCutoff::kAbsolute;
   auto drop1 = [&](double v) {
-    return fork ? std::abs(v) < 1.0e-7
-                : (std::abs(v) < norm1b * 1.0e-7 || norm1b == 0.0);
+    if (fork) return std::abs(v) < 1.0e-7;
+    const bool devel = std::abs(v) < norm1b * 1.0e-7 || norm1b == 0.0;
+    return devel && !(absolute && std::abs(v) >= 1.0e-9);
   };
   auto drop2 = [&](double v) {
     return fork ? std::abs(v) < 1.0e-7 : std::abs(v) < 1.0e-9;
@@ -142,7 +144,7 @@ void WriteTensorTokyo(std::ostream& out, const op::Operator& op,
 
   // Two-body rows: stored blocks in (ch_bra, ch_ket) order.
   std::vector<Row2> two;
-  if (fork || norm2b > 1.0e-8) {
+  if (fork || absolute || norm2b > 1.0e-8) {
     std::vector<std::vector<std::int32_t>> vv(
         static_cast<std::size_t>(tb.num_channels()));
     for (std::int32_t c = 0; c < tb.num_channels(); ++c) {

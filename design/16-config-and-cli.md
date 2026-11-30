@@ -214,6 +214,7 @@ Old `OperatorsRPA`/`OperatorsTDA`: not supported (no schema key).
 | `stem` | opt string | `<method>_<reference>_<valence>_hw<hw>_e<emax>_A<A>` using resolved values, `%g` formatting | base name for interaction/operator files. |
 | `flow_file` | opt path | `<directory>/<stem>.flow` | flow table. |
 | `valence_file_format` | enum `tokyo`, `nushellx`, `antoine` (PL, old code marks it buggy) | `tokyo` | format of the valence-space interaction/operator files. |
+| `snt_cutoff` | enum `devel`, `absolute` | `devel` | thresholds of the imsrg-devel format `.snt` writers (scalar and tensor). `devel`: the imsrg-devel relative cuts against the full-space norms (unchanged, bit for bit). `absolute`: additionally keeps every element with `|v| >= 1e-9` in the one- and two-body parts (an element is dropped iff the devel rule drops it and `|v| < 1e-9`; the norm gates no longer suppress such elements; the output is a superset of the devel output with identical rows). Why: the devel relative cuts drop elements up to ~1e-3 of large operators (27Al v2/v3, 2026-11-30). Not part of any checkpoint or preparation hash; rejected with the fork writer (V-64). |
 | `write_omega` | bool | `false` | write the Omega stack after the flow (Magnus only; design/50 C6): `<stem>_omega_<k>.opb` (native) or `<stem>_omega_<k>.me1j` + `.me2jp.bin` (ME2JP), one file (pair) per Omega in the order of application, plus `<stem>_basis.bin` (the HO -> HF/NAT coefficient matrix C of the HF/NAT space: u64 rows, u64 cols, column-major f64), `<stem>_occ.dat` (`n l 2j 2tz occupation` of the IMSRG model space, hexfloat) and the manifest `<stem>_omegas.toml` (format, emax, e2max, hw, hermiticity, layout hash, file list). With `imsrg3.in_flow`: E-PLANNED. |
 | `omega_format` | enum `native`, `me2jp` | `native` | format of the `write_omega` files: native float64 binary (exact, design/19 §3.2) or ME1J + binary ME2JP (float32 two-body part, design/19 §3.1; owner O4: float32 is sufficient). The owner wants both, to be compared in the response farm. |
 | `omega_second_format` | bool | `false` | with `write_omega`: also write the stack in the other format, under the stem `<stem>_me2jp` (or `<stem>_native`, with its own manifest, basis and occupation files), so one flow gives both for the farm (lead D, 2026-11-26). |
@@ -794,6 +795,7 @@ Errors are collected; each rule has an id used in tests. TOML = strict; "legacy:
 * V-61 `output.valence_file_format` with non-valence run (single reference): ignored; the single-reference output is `.int`-less, only operator values and `flow_file` (as old). No error.
 * V-62 `operators.from_file[i]`: `rank >= 0`, `dtz in {-2..2}`, `parity in {0,1}`, `particle_rank in {1,2,3}`; files exist.
 * V-63 `output.stem` must not contain path separators; `output.directory` is where `resolved_config.toml` goes.
+* V-64 `output.snt_cutoff = "absolute"` together with the fork writer (`run.compat = "imsrg_fork_79e9330"`, i.e. `tokyo_writer_fork_79e9330`) is an error: the key applies to the imsrg-devel writer only (the fork thresholds are fixed).
 
 ---
 

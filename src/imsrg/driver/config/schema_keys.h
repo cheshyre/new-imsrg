@@ -351,6 +351,11 @@ void VisitSchema(Config& c, Visitor&& v) {
   v.Field(KeyInfo{"output.valence_file_format", "valence interaction format",
                   "tokyo"},
           c.output.valence_file_format);
+  v.Field(KeyInfo{"output.snt_cutoff",
+                  ".snt thresholds (imsrg-devel writer): devel = relative "
+                  "cuts; absolute = also keep every element >= 1e-9",
+                  "devel"},
+          c.output.snt_cutoff);
   v.Field(KeyInfo{"output.write_omega", "write Omega operators", "false"},
           c.output.write_omega);
   v.Field(KeyInfo{"output.omega_format",

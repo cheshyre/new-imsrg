@@ -170,7 +170,7 @@ struct Row2 {
 /// that survive the threshold.
 std::vector<Row1> CollectTokyoOneBody(const op::Operator& op,
                                       const ValenceNumbering& num,
-                                      double norm1b, bool fork) {
+                                      double norm1b, bool fork, bool absolute) {
   const ModelSpace& ms = op.model_space();
   std::vector<Row1> one;
   for (const OrbitIndex a : ms.partition().valence())
@@ -180,7 +180,7 @@ std::vector<Row1> CollectTokyoOneBody(const op::Operator& op,
       if (fork) {
         if (std::abs(obme) < 1.0e-7) continue;
       } else if (std::abs(obme) < 1.0e-7 * norm1b || norm1b < 1.0e-8) {
-        continue;
+        if (!absolute || std::abs(obme) < 1.0e-9) continue;
       }
       one.push_back({num.file_index[static_cast<std::size_t>(a.value())],
                      num.file_index[static_cast<std::size_t>(b.value())],
@@ -195,11 +195,14 @@ std::vector<Row2> CollectTokyoTwoBody(const op::Operator& op,
                                       ValenceWriteMode mode,
                                       const ValenceNumbering& num,
                                       const std::vector<bool>& is_valence,
-                                      double norm2b, bool fork) {
+                                      double norm2b, bool fork, bool absolute) {
   std::vector<Row2> two;
-  if (fork || norm2b >= 1.0e-7) {
+  const bool gate = fork || norm2b >= 1.0e-7;
+  if (gate || absolute) {
     ForEachValenceTbme(op, mode, is_valence, [&](const TbmeRecord& r) {
-      if (!fork && std::abs(r.value) < norm2b * 1.0e-7) return;
+      if (!fork && (!gate || std::abs(r.value) < norm2b * 1.0e-7) &&
+          (!absolute || std::abs(r.value) < 1.0e-9))
+        return;
       auto idx = [&](OrbitIndex o) {
         return num.file_index[static_cast<std::size_t>(o.value())];
       };
@@ -310,9 +313,11 @@ void WriteTokyo(const std::filesystem::path& path, const op::Operator& op,
   const double norm1b = fork ? 0.0 : op::OneBodyNorm(op);
   const double norm2b = fork ? 0.0 : op::TwoBodyNorm(op);
 
-  const std::vector<Row1> one = CollectTokyoOneBody(op, num, norm1b, fork);
-  const std::vector<Row2> two =
-      CollectTokyoTwoBody(op, options.mode, num, is_valence, norm2b, fork);
+  const bool absolute = !fork && options.cutoff == SntCutoff::kAbsolute;
+  const std::vector<Row1> one =
+      CollectTokyoOneBody(op, num, norm1b, fork, absolute);
+  const std::vector<Row2> two = CollectTokyoTwoBody(
+      op, options.mode, num, is_valence, norm2b, fork, absolute);
 
   std::ofstream out = OpenForWriting(path);
   WriteProvenance(out, options);
