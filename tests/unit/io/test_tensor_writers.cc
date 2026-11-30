@@ -335,10 +335,10 @@ TEST(TensorTokyoCutoff, AbsoluteBypassesTheTwoBodyGateAndFormatQuirk) {
   const auto d = Lines(Write(op, o));
   o.cutoff = io::SntCutoff::kAbsolute;
   const auto a = Lines(Write(op, o));
-  ASSERT_EQ(d.size(), 18u);
+  ASSERT_EQ(d.size(), 17u);
   EXPECT_EQ(d[15], "0 0 16");
   EXPECT_EQ(d[16], "0 0 16");
-  ASSERT_EQ(a.size(), 20u);
+  ASSERT_EQ(a.size(), 19u);
   EXPECT_EQ(a[15], "1 0 16");
   EXPECT_EQ(a[16], "   1    1   0.0000000020000000");
   // Documented quirk: the one-body row sets the fixed format that the

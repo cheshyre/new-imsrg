@@ -10,6 +10,7 @@
 
 #include <gtest/gtest.h>
 
+#include "imsrg/basis/model_space.h"
 #include "imsrg/driver/config/compat.h"
 #include "imsrg/driver/config/resolve.h"
 #include "imsrg/driver/config/toml_reader.h"
@@ -231,6 +232,8 @@ TEST(SntCutoff, HashesDoNotDependOnIt) {
 TEST(SntCutoff, ReachesTheWriterOptions) {
   RunConfig c = ResolveOutput("snt_cutoff = \"absolute\"").config;
   pipeline::OperatorFrame frame;
+  frame.ms_bare = basis::ModelSpace::FromNames({.emax = 2, .lmax = 2}, 16.0,
+                                               "O16", "sd-shell");
   EXPECT_EQ(pipeline::MakeValenceWriteOptions(
                 c, frame, io::ValenceWriteMode::kHamiltonian)
                 .cutoff,
