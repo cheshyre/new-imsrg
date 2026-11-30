@@ -1689,3 +1689,11 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   farm's `farm-native-full/<stem>_TCM.snt` (the farm TCM equals the flow TCM digit for digit, Lead
   D). **Assumed:** use the farm copy; the "Flow directory files" tables of
   design/benchmarks/al27-variants.md still compare the flow-directory TCM.
+* **WE-F-3** (orchestrator, Opus review of feature/al27-snt-complete, verdict merge) - Minor: when a
+  devel file had no 1b rows but the `"absolute"` file has some, the tensor writer's common 2b rows
+  switch from general to fixed format (`tensor_writers.cc:224`, documented in tensor_writers.h) and
+  the scalar writer's 2b count line prints hw as `16.0000000000000000` (`valence_writers.cc:223`),
+  while `snt_cutoff.h:19-20` and design/16:217 claim identical rows without exception (values are
+  identical; the production superset check found no such case); no test that the cutoff reaches the
+  tensor writer through `WriteTensorSnt` or uses a NaN norm; `CollectTokyo*` docstrings and the Python
+  `ValenceWriteOptions` binding do not mention the cutoff. **Assumed:** fix later.
