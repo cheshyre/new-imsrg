@@ -49,7 +49,8 @@ v2/v3 farms used the imsrg-devel writer: relative cuts against full emax-10 norm
 - [ ] 4. reports, tarballs, addendum, jobs table
   - [x] v2 vs v1 tables spliced (6100c08); dominant_rel identical on old and new v2 files
   - [x] v2 tarball (job 6042200, sha256 0862c870...)
-  - [ ] v3: superset check, v3 vs v2 tables, 5.1 text, decomposition note, v3 tarball, addendum
+  - [x] v3 farm done (40:09, 0 failed); superset check 0 FAIL (login-node run, runs/al27/snt-full-check/login/; 4 processes, seconds); step-2 files byte-identical to the farm's
+  - [ ] post job 6042476 (afterok): check, v3 vs v2 sources, v3 tarball; then: v3 vs v2 tables, 5.1 text, decomposition note, v3 tarball, addendum
 
 ## Launch commands
 Step 2 (after the hip build):
