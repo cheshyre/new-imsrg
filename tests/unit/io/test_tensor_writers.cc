@@ -287,6 +287,74 @@ TEST(TensorTokyoSynthetic, ForkNoOneBodyUsesDefaultFormat) {
   EXPECT_EQ(lines[17], "   1    1    1    1      0    2           0.25");
 }
 
+TEST(TensorTokyoCutoff, AbsoluteKeepsElementsAboveOneNano) {
+  Synth s;
+  const OrbitIndex ps = FindOrbit(*s.ms, 0, 0, 1, -1);
+  s.op.one_body().set_element(s.pd3, s.pd3, 2.0e-9);  // abs only
+  s.op.one_body().set_element(ps, ps, 5.0e-10);       // dropped in both
+  s.op.SyncToDevice();
+  io::TensorTokyoOptions o = SynthOptions(io::TokyoFormat::kDevel);
+  const auto d = Lines(Write(s.op, o));
+  o.cutoff = io::SntCutoff::kAbsolute;
+  const auto a = Lines(Write(s.op, o));
+  // One-body count line is line 15; rows follow, then the two-body block.
+  EXPECT_EQ(d[15], "2 0 16");
+  EXPECT_EQ(a[15], "4 0 16");
+  ASSERT_EQ(a.size(), d.size() + 2);
+  // The devel rows appear unchanged and in order; the extra rows are the
+  // 2e-7 element (dropped by the relative cut) and the 2e-9 element.
+  EXPECT_EQ(a[16], "   1    1   0.0000002000000000");
+  EXPECT_EQ(a[17], "   1    2   0.5000000000000000");
+  EXPECT_EQ(a[18], "   2    1   -0.5000000000000000");
+  EXPECT_EQ(a[19], "   2    2   0.0000000020000000");
+  EXPECT_EQ(a[20], d[18]);  // two-body count line, same format
+  EXPECT_EQ(a[21], d[19]);
+  EXPECT_EQ(a[22], d[20]);
+  EXPECT_EQ(d[16], a[17]);
+  EXPECT_EQ(d[17], a[18]);
+}
+
+TEST(TensorTokyoCutoff, AbsoluteBypassesTheTwoBodyGateAndFormatQuirk) {
+  // The norm lives outside the valence space (p3/2 element 1.0), so devel
+  // drops the valence elements: relative one-body cut, norm2b <= 1e-8.
+  auto ms = SdSpace();
+  const OrbitIndex pd5 = FindOrbit(*ms, 0, 2, 5, -1);
+  const OrbitIndex pp3 = FindOrbit(*ms, 0, 1, 3, -1);
+  op::OperatorSpec spec;
+  spec.rank_J = 2;
+  op::Operator op(ms, spec);
+  op.one_body().set_element(pp3, pp3, 1.0);
+  op.one_body().set_element(pd5, pd5, 2.0e-9);
+  const auto& tb = ms->two_body();
+  const ChannelIndex c0 = tb.channel_of(pd5, pd5, TwoJ{0});
+  const ChannelIndex c2 = tb.channel_of(pd5, pd5, TwoJ{4});
+  op.two_body().set(c0, c2, *tb.local_index(c0, tb.ket_index(pd5, pd5)),
+                    *tb.local_index(c2, tb.ket_index(pd5, pd5)), 5.0e-9);
+  op.SyncToDevice();
+  io::TensorTokyoOptions o = SynthOptions(io::TokyoFormat::kDevel);
+  const auto d = Lines(Write(op, o));
+  o.cutoff = io::SntCutoff::kAbsolute;
+  const auto a = Lines(Write(op, o));
+  ASSERT_EQ(d.size(), 18u);
+  EXPECT_EQ(d[15], "0 0 16");
+  EXPECT_EQ(d[16], "0 0 16");
+  ASSERT_EQ(a.size(), 20u);
+  EXPECT_EQ(a[15], "1 0 16");
+  EXPECT_EQ(a[16], "   1    1   0.0000000020000000");
+  // Documented quirk: the one-body row sets the fixed format that the
+  // two-body block then inherits (devel: general format, no one-body rows).
+  EXPECT_EQ(a[17], "1 0 16.0000000000000000");
+  EXPECT_EQ(a[18], "   1    1    1    1      0    2   0.0000000050000000");
+}
+
+TEST(TensorTokyoCutoff, ForkFormatIgnoresTheCutoff) {
+  Synth s;
+  io::TensorTokyoOptions o = SynthOptions(io::TokyoFormat::kFork79e9330);
+  const std::string d = Write(s.op, o);
+  o.cutoff = io::SntCutoff::kAbsolute;
+  EXPECT_EQ(Write(s.op, o), d);
+}
+
 TEST(TensorTokyoSynthetic, ScalarThrows) {
   const auto ms = SdSpace();
   const op::Operator op(ms, op::OperatorSpec::Scalar());
