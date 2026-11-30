@@ -15,7 +15,7 @@
 #     MANIFEST   Omega manifest file name inside FLOW_DIR, e.g.
 #                N2LOsat_omegas_no.toml
 #     TAG        output label (default: the manifest's `format`); results go
-#                to $FLOW_DIR/farm-$TAG
+#                to $FLOW_DIR/farm-$TAG (or $OUT_<i>, below)
 #     WORK_LIST  default $FLOW_DIR/farm-$TAG/work.txt, created with
 #                make_work_list.py if absent (FAMILIES=FM0,FSigmap1 passes
 #                --families, NO_TCM=1 passes --no-tcm)
@@ -29,6 +29,13 @@
 #   MAX_NODES    cap of the planner (default 604)
 #   WALLTIME     override of the job walltime (default: planner, max over
 #                the specs)
+#   OUT_<i>      output directory of the i-th SPEC (default
+#                $FLOW_DIR/farm-$TAG), e.g. for checks outside the flow tree
+#   EXTRA_SETS   whitespace-separated `key=value` config assignments passed
+#                as additional `--set` to every step (no spaces inside one
+#                assignment), e.g. EXTRA_SETS="output.snt_cutoff=absolute"
+#   LOGDIR       directory of the Slurm output file (default
+#                <parent of the first FLOW_DIR>/farm-logs)
 #   ACCOUNT (nph123), PARTITION (batch), JOB_NAME (al27-farm)
 #   IMSRG_BIN    default build/frontier-cpu-release/apps/imsrg/imsrg (cpu),
 #                build/frontier-hip/apps/imsrg/imsrg (hip); it is COPIED to
@@ -94,7 +101,9 @@ for spec in "$@"; do
     tag=$(sed -n 's/^format *= *"\(.*\)"/\1/p' "$flow/$manifest" | head -n 1)
   fi
   [[ -n $tag ]] || { echo "no tag for spec $spec" >&2; exit 2; }
-  out=$flow/farm-$tag
+  ovar=OUT_$i
+  out=${!ovar:-$flow/farm-$tag}
+  [[ $out == /* ]] || out=$PWD/$out
   [[ -n $wl ]] || wl=$out/work.txt
   if [[ ! -f $wl ]]; then
     gen=()
@@ -135,7 +144,14 @@ IFS=: read -r wh wm _ <<< "$WALLTIME"
 node_hours=$("$PY" -c 'import sys; print("%.1f" % (int(sys.argv[1]) * (int(sys.argv[2]) + int(sys.argv[3]) / 60.0)))' \
              "$total_nodes" "$((10#$wh))" "$((10#$wm))")
 
-LOGDIR=$(dirname "${FLOWS[1]}")/farm-logs
+LOGDIR=${LOGDIR:-$(dirname "${FLOWS[1]}")/farm-logs}
+# Every writable path of the flow's resolved config is redirected into the
+# output directory (the transform task writes only output.directory and the
+# failure manifest; flow_file and checkpoint.directory are set for safety).
+extra=""
+for kv in ${EXTRA_SETS:-}; do
+  extra+="    --set \"$kv\" \\"$'\n'
+done
 JOB_NAME=${JOB_NAME:-al27-farm}
 
 if [[ $BACKEND == hip ]]; then
@@ -176,7 +192,9 @@ srun -N ${NODES[k]} -n ${RANKS[k]} --ntasks-per-node=$per_node -c $THREADS \\
     --set \"transform.manifest=${FLOWS[k]}/${MANIFESTS[k]}\" \\
     --set \"transform.work_list=${WLISTS[k]}\" \\
     --set \"transform.failure_manifest=$out/failed-$JOBTAG-s$k.txt\" \\
-    --set transform.skip_existing=true &
+    --set \"output.flow_file=$out/flow.txt\" \\
+    --set \"checkpoint.directory=$out/checkpoint\" \\
+${extra}    --set transform.skip_existing=true &
 pids+=(\$!)
 "
 done
