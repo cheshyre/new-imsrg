@@ -1698,4 +1698,4 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   while `snt_cutoff.h:19-20` and design/16:217 claim identical rows without exception (values are
   identical; the production superset check found no such case); no test that the cutoff reaches the
   tensor writer through `WriteTensorSnt` or uses a NaN norm; `CollectTokyo*` docstrings and the Python
-  `ValenceWriteOptions` binding do not mention the cutoff. **Assumed:** fix later.
+  `ValenceWriteOptions` binding do not mention the cutoff. **Assumed:** fix later. **Done** (feature/snt-cutoff-default): default `"absolute"` (threshold now `output.snt_cutoff_threshold`, 1e-14), exception documented in `snt_cutoff.h`, design/16 and the writer docstrings, `WriteTensorSnt` test, Python `SntCutoff`/`cutoff`/`absolute_threshold`. (NaN-norm test not added.)
