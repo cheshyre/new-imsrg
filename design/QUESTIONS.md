@@ -1682,13 +1682,15 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   `"absolute"` is opt-in (the v2/v3 `farm-native-full` reruns set it). **Assumed:** keep `"devel"`
   as the default. Owner: make `"absolute"` the default for operator files (the relative cut drops
   TCM two-body elements up to ~1e-3; for the NREFT operators the devel files lacked only elements
-  <= 1.1e-6 in the step-2 check)?
+  <= 1.1e-6 in the step-2 check)? **Owner (2026-12-01): yes** — `"absolute"` becomes the default
+  (D79).
 * **WE-F-2** (lead F, TCM in the flow directories) - The flows wrote `<stem>_TCM.snt` into the
   v2/v3 flow directories with the devel cut (12-18 two-body elements up to ~1e-3 missing); these
   files were left untouched (no writes under the existing run trees). The complete TCM is the
   farm's `farm-native-full/<stem>_TCM.snt` (the farm TCM equals the flow TCM digit for digit, Lead
   D). **Assumed:** use the farm copy; the "Flow directory files" tables of
-  design/benchmarks/al27-variants.md still compare the flow-directory TCM.
+  design/benchmarks/al27-variants.md still compare the flow-directory TCM. **Owner (2026-12-01):
+  yes**, use the farm copy (D79).
 * **WE-F-3** (orchestrator, Opus review of feature/al27-snt-complete, verdict merge) - Minor: when a
   devel file had no 1b rows but the `"absolute"` file has some, the tensor writer's common 2b rows
   switch from general to fixed format (`tensor_writers.cc:224`, documented in tensor_writers.h) and
