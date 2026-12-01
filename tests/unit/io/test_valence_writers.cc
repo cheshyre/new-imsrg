@@ -319,6 +319,9 @@ io::ValenceWriteOptions CutoffOptions(io::SntCutoff cutoff) {
   opt.a_target = 16.0;
   opt.version = "test";
   opt.cutoff = cutoff;
+  // The tests below were written for the 1e-9 threshold (the default is
+  // 1e-14; see AbsoluteThreshold below).
+  opt.absolute_threshold = 1.0e-9;
   return opt;
 }
 
@@ -408,8 +411,39 @@ TEST(ValenceWritersCutoff, AbsoluteKeepsEverythingAboveOneNano) {
   ExpectOrderedSubset(d.one, a.one);
   ExpectOrderedSubset(d.two, a.two);
   // Devel mode is the default and unchanged by the field.
+  // Absolute mode with a 1e-14 threshold is the default (D79).
   io::ValenceWriteOptions def;
-  EXPECT_EQ(def.cutoff, io::SntCutoff::kDevel);
+  EXPECT_EQ(def.cutoff, io::SntCutoff::kAbsolute);
+  EXPECT_EQ(def.absolute_threshold, 1.0e-14);
+}
+
+TEST(ValenceWritersCutoff, AbsoluteThresholdIsConfigurable) {
+  CutoffFixture f;
+  f.op.one_body().set(f.pa, f.pa, 1.0);
+  f.op.one_body().set(f.pb, f.pb, 5.0e-10);
+  f.op.one_body().set(f.ps, f.ps, 2.0e-15);
+  f.op.two_body().set_normalized(f.pa, f.nb, f.pa, f.nb, TwoJ(4), 1.0);
+  f.op.two_body().set_normalized(f.pa, f.pa, f.pa, f.pa, TwoJ(4), 5.0e-12);
+  f.op.two_body().set_normalized(f.pb, f.pb, f.pb, f.pb, TwoJ(4), 3.0e-15);
+  auto write = [&](double thr, const std::string& tag) {
+    io::ValenceWriteOptions opt = CutoffOptions(io::SntCutoff::kAbsolute);
+    opt.absolute_threshold = thr;
+    const fs::path out = fs::temp_directory_path() / ("imsrg_thr_" + tag);
+    io::WriteTokyo(out, f.op, opt);
+    SntRows r = ParseRows(out.string());
+    std::error_code ec;
+    fs::remove(out, ec);
+    return r;
+  };
+  const SntRows def = write(1.0e-14, "a");  // default value
+  const SntRows lo = write(1.0e-16, "b");
+  const SntRows hi = write(1.0e-11, "c");
+  EXPECT_EQ(def.one.size(), 2u);  // 1.0 and 5e-10; 2e-15 dropped
+  EXPECT_EQ(def.two.size(), 2u);  // 1.0 and 5e-12; 3e-15 dropped
+  EXPECT_EQ(lo.one.size(), 3u);
+  EXPECT_EQ(lo.two.size(), 3u);
+  EXPECT_EQ(hi.one.size(), 2u);  // 1.0 and 5e-10; 2e-15 dropped
+  EXPECT_EQ(hi.two.size(), 1u);
 }
 
 TEST(ValenceWritersCutoff, AbsoluteBypassesTheNormGates) {

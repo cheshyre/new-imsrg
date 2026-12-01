@@ -9,6 +9,7 @@ device-resident: they refresh their host mirror themselves.
 from ._core import (  # noqa: F401
     No2bPrecision,
     No2bThreeBody,
+    SntCutoff,
     ValenceWriteMode,
     ValenceWriteOptions,
     me2j_value_count,
@@ -25,6 +26,7 @@ from ._core import (  # noqa: F401
 __all__ = [
     "No2bPrecision",
     "No2bThreeBody",
+    "SntCutoff",
     "ValenceWriteMode",
     "ValenceWriteOptions",
     "me2j_value_count",

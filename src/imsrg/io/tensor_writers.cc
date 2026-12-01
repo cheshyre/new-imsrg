@@ -127,10 +127,14 @@ void WriteTensorTokyo(std::ostream& out, const op::Operator& op,
   auto drop1 = [&](double v) {
     if (fork) return std::abs(v) < 1.0e-7;
     const bool devel = std::abs(v) < norm1b * 1.0e-7 || norm1b == 0.0;
-    return devel && !(absolute && std::abs(v) >= 1.0e-9);
+    return devel && !(absolute && std::abs(v) >= options.absolute_threshold);
   };
   auto drop2 = [&](double v) {
-    return fork ? std::abs(v) < 1.0e-7 : std::abs(v) < 1.0e-9;
+    if (fork) return std::abs(v) < 1.0e-7;
+    // The devel rule is an absolute 1e-9; "absolute" mode keeps down to the
+    // (smaller) threshold.
+    return std::abs(v) < 1.0e-9 &&
+           (!absolute || std::abs(v) < options.absolute_threshold);
   };
 
   // One-body rows: all ordered valence pairs.

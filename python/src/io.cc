@@ -45,6 +45,13 @@ void BindNo2b(nb::module_& m) {
       .value("Hamiltonian", io::ValenceWriteMode::kHamiltonian)
       .value("IsospinAveragedOperator",
              io::ValenceWriteMode::kIsospinAveragedOperator);
+  nb::enum_<io::SntCutoff>(
+      m, "SntCutoff",
+      "Thresholds of the imsrg-devel format .snt writers: Devel (imsrg-devel "
+      "relative cuts, bit for bit) or Absolute (also keep every element with "
+      "|v| >= absolute_threshold; the default).")
+      .value("Devel", io::SntCutoff::kDevel)
+      .value("Absolute", io::SntCutoff::kAbsolute);
 
   nb::class_<op::No2bThreeBody>(
       m, "No2bThreeBody",
@@ -87,7 +94,8 @@ void BindValenceWriteOptions(nb::module_& m) {
           [](io::ValenceWriteOptions* self, io::ValenceWriteMode mode,
              std::string file_2n, std::string file_3n, int e1max, int e2max,
              int e3max, double hbar_omega, int a_ref, int z_ref,
-             double a_target, std::string version) {
+             double a_target, std::string version, io::SntCutoff cutoff,
+             double absolute_threshold) {
             io::ValenceWriteOptions o;
             o.mode = mode;
             o.file_2n = std::move(file_2n);
@@ -100,6 +108,8 @@ void BindValenceWriteOptions(nb::module_& m) {
             o.z_ref = z_ref;
             o.a_target = a_target;
             o.version = std::move(version);
+            o.cutoff = cutoff;
+            o.absolute_threshold = absolute_threshold;
             new (self) io::ValenceWriteOptions(std::move(o));
           },
           nb::kw_only(), nb::arg("mode") = io::ValenceWriteMode::kHamiltonian,
@@ -107,7 +117,8 @@ void BindValenceWriteOptions(nb::module_& m) {
           nb::arg("e1max") = 0, nb::arg("e2max") = 0, nb::arg("e3max") = 0,
           nb::arg("hbar_omega") = 0.0, nb::arg("a_ref") = 0,
           nb::arg("z_ref") = 0, nb::arg("a_target") = 0.0,
-          nb::arg("version") = "")
+          nb::arg("version") = "", nb::arg("cutoff") = io::SntCutoff::kAbsolute,
+          nb::arg("absolute_threshold") = 1.0e-14)
       .def_rw("mode", &io::ValenceWriteOptions::mode)
       .def_rw("file_2n", &io::ValenceWriteOptions::file_2n)
       .def_rw("file_3n", &io::ValenceWriteOptions::file_3n)
@@ -118,7 +129,10 @@ void BindValenceWriteOptions(nb::module_& m) {
       .def_rw("a_ref", &io::ValenceWriteOptions::a_ref)
       .def_rw("z_ref", &io::ValenceWriteOptions::z_ref)
       .def_rw("a_target", &io::ValenceWriteOptions::a_target)
-      .def_rw("version", &io::ValenceWriteOptions::version);
+      .def_rw("version", &io::ValenceWriteOptions::version)
+      .def_rw("cutoff", &io::ValenceWriteOptions::cutoff)
+      .def_rw("absolute_threshold",
+              &io::ValenceWriteOptions::absolute_threshold);
 }
 
 /// Binds the value-count functions.

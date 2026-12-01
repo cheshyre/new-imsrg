@@ -94,6 +94,7 @@ def test_valence_writers_match_imsrgpp(golden, tmp_path, sd_shell_hamiltonian, s
     opts = io.ValenceWriteOptions(
         mode=mode, file_2n="none", file_3n="none", e1max=2, e2max=4, e3max=6,
         hbar_omega=16.0, a_ref=16, z_ref=8, a_target=16.0,
+        cutoff=io.SntCutoff.Devel,  # bit-for-bit comparison with imsrg-devel
         version=re.sub(r"\s+", " ", (golden / "io" / f"{stem}.snt").read_text().splitlines()[0]),
     )
     int_opts = io.ValenceWriteOptions(**{k: getattr(opts, k) for k in (
@@ -122,6 +123,7 @@ def test_write_errors(tmp_path, sd_shell_hamiltonian):
 def test_options_defaults_and_attributes():
     o = io.ValenceWriteOptions()
     assert o.mode == io.ValenceWriteMode.Hamiltonian and o.hbar_omega == 0.0
+    assert o.cutoff == io.SntCutoff.Absolute and o.absolute_threshold == 1.0e-14
     o.hbar_omega = 20.0
     o.file_2n = "x.me2j"
     assert (o.hbar_omega, o.file_2n) == (20.0, "x.me2j")
