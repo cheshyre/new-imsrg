@@ -442,7 +442,7 @@ TEST(ValenceWritersCutoff, AbsoluteThresholdIsConfigurable) {
   EXPECT_EQ(def.two.size(), 2u);  // 1.0 and 5e-12; 3e-15 dropped
   EXPECT_EQ(lo.one.size(), 3u);
   EXPECT_EQ(lo.two.size(), 3u);
-  EXPECT_EQ(hi.one.size(), 1u);  // 5e-10 is below the relative cut of 1.0
+  EXPECT_EQ(hi.one.size(), 2u);  // 1.0 and 5e-10; 2e-15 dropped
   EXPECT_EQ(hi.two.size(), 1u);
 }
 

@@ -17,6 +17,10 @@ imsrg_add_test(NAME driver_reader SOURCES test_toml_reader.cc test_writer.cc DEP
 imsrg_add_test(NAME driver_resolve SOURCES test_resolve.cc test_validate.cc test_compat.cc DEPS driver
                LABELS unit)
 
+# The snt_cutoff options reach the tensor writer (needs the Kokkos runtime).
+imsrg_add_test(NAME driver_snt_cutoff SOURCES test_snt_cutoff_tensor.cc
+  ${PROJECT_SOURCE_DIR}/tests/support/exec_gtest_main.cc DEPS driver LABELS unit NO_GTEST_MAIN)
+
 # Relative-path rules of load_config (config-file directory vs working directory, D37).
 imsrg_add_test(NAME driver_paths SOURCES test_paths.cc DEPS driver LABELS unit)
 
