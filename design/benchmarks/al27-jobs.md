@@ -70,6 +70,7 @@ Branch feature/al27-snt-e14 (develop 2342b2a: `output.snt_cutoff = "absolute"` b
 | 6048300 | al27-e14-build: frontier-hip build of the branch (imsrg-f chain not running) | 1 | batch | 00:00:33 | 0.01 | built |
 | 6048466 | al27-v2-farm-e14: v2 native farms, both H, threshold 1e-14, into farm-native-e14 (2 x 2415 items, TCM first, 15 nodes each, GPU) | 30 | batch | | | |
 | 6048467 | al27-v3-farm-e14: v3 native farms, both H, threshold 1e-14, into farm-native-e14 (2 x 2415 items, TCM first, 40 nodes each, GPU) | 80 | batch | | | |
+| 6048472 | al27-e14-post (afterok 6048466, 6048467): superset check (full -> e14), added_pattern.py, diff_variants / dominant_rel, v2 + v3 tarballs (*.pre-e14 kept until zstd -t) | 1 | batch | | | |
 
 ## Development chains (`tools/al27/alloc_chain.sh`, one node each)
 
