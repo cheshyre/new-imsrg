@@ -59,6 +59,18 @@ Branch feature/al27-snt-complete; binary frontier-hip of the branch (`output.snt
 Lead F total (2026-11-30 14:45 - 17:20 EST): 64.2 node-hours (v3 farm 53.5, v2 farm 9.8, check 0.7,
 post-processing and tarballs 0.1); dev chain imsrg-f (one node) not included.
 
+## Lead F (v2/v3 .snt with the 1e-14 threshold, D79)
+
+Branch feature/al27-snt-e14 (develop 2342b2a: `output.snt_cutoff = "absolute"` by default,
+`output.snt_cutoff_threshold = 1e-14`); runs `runs/al27/{v2,v3}/<H>/farm-native-e14/`, logs
+`runs/al27/snt-e14-logs/`.
+
+| Job id | Purpose | Nodes | Partition | Elapsed | Node-hours | Result |
+|---|---|---|---|---|---|---|
+| 6048300 | al27-e14-build: frontier-hip build of the branch (imsrg-f chain not running) | 1 | batch | 00:00:33 | 0.01 | built |
+| 6048466 | al27-v2-farm-e14: v2 native farms, both H, threshold 1e-14, into farm-native-e14 (2 x 2415 items, TCM first, 15 nodes each, GPU) | 30 | batch | | | |
+| 6048467 | al27-v3-farm-e14: v3 native farms, both H, threshold 1e-14, into farm-native-e14 (2 x 2415 items, TCM first, 40 nodes each, GPU) | 80 | batch | | | |
+
 ## Development chains (`tools/al27/alloc_chain.sh`, one node each)
 
 From sacct (2026-11-26 22:00 to 2026-11-27 23:45 EST; the chains were stopped afterwards):

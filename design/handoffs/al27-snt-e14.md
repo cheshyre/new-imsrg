@@ -18,9 +18,10 @@ Runs (never in git): `$IMSRG_WORK/runs/al27/{v2,v3}/<H>/farm-native-e14/` (new),
 
 ## Tasks
 - [x] branch, merge develop, push
-- [ ] frontier-hip build (batch job 6048300, imsrg-f not up before ~12:48)
+- [x] frontier-hip build (batch job 6048300, 33 s; code = develop 2342b2a + key description fix); develop 2342b2a merged (2f1db19)
 - [x] work lists farm-native-e14/work.txt (TCM first)
-- [ ] v2 farm (30 nodes), v3 farm (80 nodes)
+- [ ] v2 farm 6048466 (30 nodes, 0:45), v3 farm 6048467 (80 nodes, 1:20), submitted 12:16; config validated
+- [x] analysis tools (05948f7): snt_superset.py bins, added_pattern.py, regen_full.sh OLD_TAG/NEW_TAG
 - [ ] added-element analysis: size bins [1e-14,1e-12), [1e-12,1e-10), [1e-10,1e-9); round-off of
       exact zeros? (q = 0 L > 0 files, FM0 q = 0 two-body, v2 vs v3 patterns)
 - [ ] regen (regen_full.sh with OLD/NEW dirs), al27-variants.md, tarballs (*.pre-e14), addendum,
