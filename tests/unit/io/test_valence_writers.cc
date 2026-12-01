@@ -435,7 +435,7 @@ TEST(ValenceWritersCutoff, AbsoluteThresholdIsConfigurable) {
     fs::remove(out, ec);
     return r;
   };
-  const SntRows def = write(1.0e-14, "a");   // default value
+  const SntRows def = write(1.0e-14, "a");  // default value
   const SntRows lo = write(1.0e-16, "b");
   const SntRows hi = write(1.0e-11, "c");
   EXPECT_EQ(def.one.size(), 2u);  // 1.0 and 5e-10; 2e-15 dropped

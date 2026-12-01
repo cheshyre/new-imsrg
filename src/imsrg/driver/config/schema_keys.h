@@ -357,8 +357,7 @@ void VisitSchema(Config& c, Visitor&& v) {
                   "absolute"},
           c.output.snt_cutoff);
   v.Field(KeyInfo{"output.snt_cutoff_threshold",
-                  "threshold of snt_cutoff = absolute (finite, > 0)",
-                  "1e-14"},
+                  "threshold of snt_cutoff = absolute (finite, > 0)", "1e-14"},
           c.output.snt_cutoff_threshold);
   v.Field(KeyInfo{"output.write_omega", "write Omega operators", "false"},
           c.output.write_omega);

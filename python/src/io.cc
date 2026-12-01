@@ -117,8 +117,7 @@ void BindValenceWriteOptions(nb::module_& m) {
           nb::arg("e1max") = 0, nb::arg("e2max") = 0, nb::arg("e3max") = 0,
           nb::arg("hbar_omega") = 0.0, nb::arg("a_ref") = 0,
           nb::arg("z_ref") = 0, nb::arg("a_target") = 0.0,
-          nb::arg("version") = "",
-          nb::arg("cutoff") = io::SntCutoff::kAbsolute,
+          nb::arg("version") = "", nb::arg("cutoff") = io::SntCutoff::kAbsolute,
           nb::arg("absolute_threshold") = 1.0e-14)
       .def_rw("mode", &io::ValenceWriteOptions::mode)
       .def_rw("file_2n", &io::ValenceWriteOptions::file_2n)

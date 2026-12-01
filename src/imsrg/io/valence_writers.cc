@@ -318,12 +318,11 @@ void WriteTokyo(const std::filesystem::path& path, const op::Operator& op,
   const double norm2b = fork ? 0.0 : op::TwoBodyNorm(op);
 
   const bool absolute = !fork && options.cutoff == SntCutoff::kAbsolute;
-  const std::vector<Row1> one =
-      CollectTokyoOneBody(op, num, norm1b, fork, absolute,
-                          options.absolute_threshold);
-  const std::vector<Row2> two = CollectTokyoTwoBody(
-      op, options.mode, num, is_valence, norm2b, fork, absolute,
-      options.absolute_threshold);
+  const std::vector<Row1> one = CollectTokyoOneBody(
+      op, num, norm1b, fork, absolute, options.absolute_threshold);
+  const std::vector<Row2> two =
+      CollectTokyoTwoBody(op, options.mode, num, is_valence, norm2b, fork,
+                          absolute, options.absolute_threshold);
 
   std::ofstream out = OpenForWriting(path);
   WriteProvenance(out, options);

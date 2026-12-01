@@ -70,8 +70,8 @@ struct ValenceWriteOptions {
       version;  ///< Code version string written to the first comment line.
   /// `WriteTokyo` with `TokyoNumberFormat::kDevel` only: threshold policy
   /// (`SntCutoff::kAbsolute` additionally keeps every element with
-  /// |v| >= `absolute_threshold`). Ignored by `TokyoNumberFormat::kFork79e9330` and by the
-  /// NuShellX writers.
+  /// |v| >= `absolute_threshold`). Ignored by `TokyoNumberFormat::kFork79e9330`
+  /// and by the NuShellX writers.
   SntCutoff cutoff = SntCutoff::kAbsolute;
   /// Threshold of `SntCutoff::kAbsolute` (finite, > 0): an element is
   /// dropped iff the devel rule drops it AND |v| < `absolute_threshold`.
@@ -104,12 +104,13 @@ using NushellxWriteOptions = ValenceWriteOptions;
 /// count line and with 16 decimals in the two-body count line.
 ///
 /// With `options.cutoff == SntCutoff::kAbsolute` (devel format only) an
-/// element is dropped iff the relative rule above drops it AND |v| < `options.absolute_threshold`:
-/// elements with |v| >= the threshold are kept in both parts, also when the norm gates
+/// element is dropped iff the relative rule above drops it AND |v| <
+/// `options.absolute_threshold`: elements with |v| >= the threshold are kept in
+/// both parts, also when the norm gates
 /// (||V1|| < 1e-8, ||V2|| < 1e-7) would suppress them. Rows common to both
-/// modes are byte-identical and in the same order (exception: if the devel file has no
-/// one-body rows but this one has some, the two-body count line prints hw as
-/// `16.0000000000000000`; values identical). The fork format ignores
+/// modes are byte-identical and in the same order (exception: if the devel file
+/// has no one-body rows but this one has some, the two-body count line prints
+/// hw as `16.0000000000000000`; values identical). The fork format ignores
 /// `cutoff`.
 ///
 /// `op` must have the host mirrors of the one- and two-body parts up to date.

@@ -34,7 +34,8 @@ std::string WriteWith(io::SntCutoff cutoff, double threshold,
   op::Operator O(frame.ms_bare, spec);
   const auto valence = frame.ms_bare->partition().valence();
   // A large element (so the devel relative cut applies) and one between the
-  // default threshold (1e-14) and 1e-9: only the absolute mode with a small enough threshold writes it.
+  // default threshold (1e-14) and 1e-9: only the absolute mode with a small
+  // enough threshold writes it.
   O.one_body().set_element(valence[0], valence[0], 1.0e-12);
   O.one_body().set_element(valence[1], valence[1], 1.0);
   O.SyncToDevice();

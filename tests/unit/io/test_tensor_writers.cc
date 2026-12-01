@@ -363,8 +363,7 @@ TEST(TensorTokyoCutoff, AbsoluteThresholdLowersTheTwoBodyRule) {
   const ChannelIndex c0 = tb.channel_of(s.pd3, s.pd3, TwoJ{0});
   const ChannelIndex c2 = tb.channel_of(s.pd3, s.pd3, TwoJ{4});
   s.op.two_body().set(c0, c2, *tb.local_index(c0, tb.ket_index(s.pd3, s.pd3)),
-                      *tb.local_index(c2, tb.ket_index(s.pd3, s.pd3)),
-                      4.0e-12);
+                      *tb.local_index(c2, tb.ket_index(s.pd3, s.pd3)), 4.0e-12);
   s.op.SyncToDevice();
   io::TensorTokyoOptions dev = o;
   dev.cutoff = io::SntCutoff::kDevel;

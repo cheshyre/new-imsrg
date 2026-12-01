@@ -90,10 +90,10 @@ struct TensorTokyoOptions {
 /// return.
 ///
 /// With `options.cutoff == SntCutoff::kAbsolute` (devel format) additional
-/// rows with |v| >= `absolute_threshold` appear between the devel rows (same order, same
-/// text). Caveat: the two-body rows use the stream format left by the
-/// one-body rows, so a file whose devel version had no one-body rows but now
-/// has some writes its two-body rows in fixed instead of general format.
+/// rows with |v| >= `absolute_threshold` appear between the devel rows (same
+/// order, same text). Caveat: the two-body rows use the stream format left by
+/// the one-body rows, so a file whose devel version had no one-body rows but
+/// now has some writes its two-body rows in fixed instead of general format.
 ///
 /// Preconditions: `op` is not scalar (`!op.spec().is_scalar()`), its host
 /// mirrors are up to date. Cost: O(number of valence one- and two-body
