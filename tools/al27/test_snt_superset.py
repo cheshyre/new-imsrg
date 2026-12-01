@@ -116,3 +116,17 @@ def test_v1_recovery(tmp_path, capsys):
 def test_file_mode(tmp_path):
     old, new = mk(tmp_path, (ONE, TWO), (ONE, TWO))
     assert run(old + "/" + OLD_NAME, new + "/" + OLD_NAME) == 0
+
+
+def test_added_bins(tmp_path, capsys):
+    new1 = [ONE[0], ((1, 3), 5.0e-13), ONE[1]]
+    new2 = [TWO[0], ((1, 2, 1, 2, 0), 2.0e-11), TWO[1],
+            ((2, 3, 2, 3, 1), 3.0e-10), TWO[2], ((3, 4, 3, 4, 1), 2.0e-6)]
+    old, new = mk(tmp_path, (ONE, TWO), (new1, new2))
+    r = check(old, new)
+    assert r["bins"][0] == [0, 1, 0, 0, 0]
+    assert r["bins"][1] == [0, 0, 1, 1, 1]
+    assert run(old, new) == 0
+    out = capsys.readouterr().out
+    assert "| scalar | 1b | 0 | 1 | 0 | 0 | 0 |" in out
+    assert "| scalar | 2b | 0 | 0 | 1 | 1 | 1 |" in out

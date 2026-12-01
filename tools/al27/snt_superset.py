@@ -38,6 +38,18 @@ import compare_farm as cf  # noqa: E402
 PARTS = ("1b", "2b")
 KINDS = ("scalar", "tensor", "TCM")
 SMALL_V1 = 1.0e-7
+# Edges of the |value| bins of the added rows (the last bin is open).
+BIN_EDGES = (1.0e-14, 1.0e-12, 1.0e-10, 1.0e-9)
+BIN_LABELS = ("< 1e-14", "[1e-14, 1e-12)", "[1e-12, 1e-10)", "[1e-10, 1e-9)",
+              ">= 1e-9")
+
+
+def bin_index(x):
+    """Index of |x| in BIN_LABELS."""
+    for i, e in enumerate(BIN_EDGES):
+        if x < e:
+            return i
+    return len(BIN_EDGES)
 
 
 def kind_of(name, rows2):
@@ -142,6 +154,7 @@ def check_file(task):
     name, old_path, new_path, v1_path = task
     res = {"name": name, "kind": "scalar", "status": "OK", "problems": [],
            "n": [0, 0, 0, 0], "added": [0, 0], "max_added": [None, None],
+           "bins": [[0] * len(BIN_LABELS), [0] * len(BIN_LABELS)],
            "v1": None, "v1_note": ""}
     if not os.path.isfile(new_path):
         res["status"] = "FAIL"
@@ -166,6 +179,8 @@ def check_file(task):
             res["problems"] += ["%s: %s" % (PARTS[ip], p) for p in probs]
             continue
         res["added"][ip] = len(added)
+        for r in added:
+            res["bins"][ip][bin_index(abs(float(r[-1])))] += 1
         if added:
             best = max(added, key=lambda r: abs(float(r[-1])))
             res["max_added"][ip] = (abs(float(best[-1])), " ".join(best))
@@ -231,6 +246,16 @@ def render(results, extra, label, top, have_v1):
                 big = "- | - | -"
             L.append("| %s | %s | %d | %d | %d | %s |" %
                      (kd, p, len(rs), len(wa), tot, big))
+    L += ["", "## Added rows by |value|", "",
+          "| kind | part | " + " | ".join(BIN_LABELS) + " |",
+          "|---|---|" + "---:|" * len(BIN_LABELS)]
+    for kd in KINDS:
+        rs = [r for r in results if r["kind"] == kd]
+        for ip, p in enumerate(PARTS):
+            cnt = [sum(r["bins"][ip][b] for r in rs)
+                   for b in range(len(BIN_LABELS))]
+            L.append("| %s | %s | %s |" %
+                     (kd, p, " | ".join(str(c) for c in cnt)))
     L += ["", "## FAIL list", ""]
     if not nfail:
         L.append("none")
