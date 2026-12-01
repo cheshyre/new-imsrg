@@ -353,7 +353,8 @@ void VisitSchema(Config& c, Visitor&& v) {
           c.output.valence_file_format);
   v.Field(KeyInfo{"output.snt_cutoff",
                   ".snt thresholds (imsrg-devel writer): devel = relative "
-                  "cuts; absolute = also keep every element >= 1e-9",
+                  "cuts; absolute = also keep every element >= "
+                  "snt_cutoff_threshold",
                   "absolute"},
           c.output.snt_cutoff);
   v.Field(KeyInfo{"output.snt_cutoff_threshold",
