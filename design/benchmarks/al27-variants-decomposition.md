@@ -104,8 +104,8 @@ the v2 production farm) lack the elements below the devel relative cuts (al27-va
 on `ctl-none` vs `only-tokyo_writer_fork_79e9330`, raw keys), so the writer column is number
 format (the fork's 7 significant digits, <= 4.4e-7 / 4.0e-7 per raw element, and its absolute
 1e-7 tensor two-body cut, <= 1.0e-7), and the decomposition does not change with the complete v2
-files (`farm-native-full`). TCM, whose devel file lacked elements up to 1.06e-3, is not part of
-these farms.
+files (`farm-native-full`, and `farm-native-e14` with the 1e-14 threshold of D79, which adds only
+elements < 1e-9). TCM, whose devel file lacked elements up to 1.06e-3, is not part of these farms.
 
 ## 3. Per-column tables (`compat_decomp.py` output)
 

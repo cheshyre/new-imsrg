@@ -69,8 +69,11 @@ Branch feature/al27-snt-e14 (develop 2342b2a: `output.snt_cutoff = "absolute"` b
 |---|---|---|---|---|---|---|
 | 6048300 | al27-e14-build: frontier-hip build of the branch (imsrg-f chain not running) | 1 | batch | 00:00:33 | 0.01 | built |
 | 6048466 | al27-v2-farm-e14: v2 native farms, both H, threshold 1e-14, into farm-native-e14 (2 x 2415 items, TCM first, 15 nodes each, GPU) | 30 | batch | 00:19:33 | 9.8 | 4,830 items, 0 failed; every farm-native-full file an exact subset; added 312 / 584 rows (N2LOsat / DN2LOGO), all in [1e-12, 1e-9), none in TCM |
-| 6048467 | al27-v3-farm-e14: v3 native farms, both H, threshold 1e-14, into farm-native-e14 (2 x 2415 items, TCM first, 40 nodes each, GPU) | 80 | batch | | | |
-| 6048472 | al27-e14-post (afterok 6048466, 6048467): superset check (full -> e14), added_pattern.py, diff_variants / dominant_rel, v2 + v3 tarballs (*.pre-e14 kept until zstd -t) | 1 | batch | | | |
+| 6048467 | al27-v3-farm-e14: v3 native farms, both H, threshold 1e-14, into farm-native-e14 (2 x 2415 items, TCM first, 40 nodes each, GPU) | 80 | batch | 00:40:09 | 53.5 | 4,830 items, 0 failed; every farm-native-full file an exact subset; added 311 / 598 rows (N2LOsat / DN2LOGO), all in [1e-12, 1e-9), none in TCM |
+| 6048472 | al27-e14-post (afterok 6048466, 6048467): superset check (full -> e14), added_pattern.py, diff_variants / dominant_rel, v2 + v3 tarballs (*.pre-e14 kept until zstd -t) | 1 | batch | 00:05:21 | 0.09 | checks 0 FAIL; pattern: no round-off rows; tables regenerated; al27_v2.tar.zst 2.0 GB sha256 a5ac25e2..., al27_v3.tar.zst 4.4 GB sha256 64ecf9c5..., v1 unchanged |
+
+Lead F total for the 1e-14 rerun (2026-12-01 12:14 - 14:32 EST): 63.4 node-hours (v3 farm 53.5, v2
+farm 9.8, build and post-processing 0.1).
 
 ## Development chains (`tools/al27/alloc_chain.sh`, one node each)
 

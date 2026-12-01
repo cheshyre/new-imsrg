@@ -20,10 +20,15 @@ Runs (never in git): `$IMSRG_WORK/runs/al27/{v2,v3}/<H>/farm-native-e14/` (new),
 - [x] branch, merge develop, push
 - [x] frontier-hip build (batch job 6048300, 33 s; code = develop 2342b2a + key description fix); develop 2342b2a merged (2f1db19)
 - [x] work lists farm-native-e14/work.txt (TCM first)
-- [ ] v2 farm 6048466 (30 nodes, 0:45), v3 farm 6048467 (80 nodes, 1:20), submitted 12:16, running since 13:43 (queue); config validated; post job 6048472 (afterok both: check, pattern, diff, domrel, tarballs *.pre-e14)
+- [x] v2 farm 6048466 (30 nodes, 0:45), v3 farm 6048467 (80 nodes, 1:20), submitted 12:16, running since 13:43 (queue); config validated; post job 6048472 (afterok both: check, pattern, diff, domrel, tarballs *.pre-e14)
 - [x] analysis tools (05948f7): snt_superset.py bins, added_pattern.py, regen_full.sh OLD_TAG/NEW_TAG
-- [ ] added-element analysis: size bins [1e-14,1e-12), [1e-12,1e-10), [1e-10,1e-9); round-off of
-      exact zeros? (q = 0 L > 0 files, FM0 q = 0 two-body, v2 vs v3 patterns)
-- [ ] regen (regen_full.sh with OLD/NEW dirs), al27-variants.md, tarballs (*.pre-e14), addendum,
-      al27-jobs.md
+- [x] v2 9.8 nh (19:33), v3 53.5 nh (40:09), 0 failed; post job 6048472 (5:21): checks 0 FAIL in 9660
+      files (runs/al27/snt-e14-check/superset-*.md/.tsv)
+- [x] added-element analysis (runs/al27/snt-e14-check/pattern-<H>.md): 1805 rows (v2 312 / 584, v3
+      311 / 598), all in [1e-12, 1e-9), none in TCM; no round-off of exact zeros (22 symmetry-zero
+      files per variant: no row; bin counts scale with bin width; every added element present in
+      the other variant with a different size and either sign = shifted zero crossings)
+- [x] regen (runs/al27/variants-md-e14), al27-variants.md (4.1/5.3 spliced, 5.1 count, section 1),
+      decomposition note, tarballs (v2 a5ac25e2..., v3 64ecf9c5...; *.pre-e14 deleted after zstd -t),
+      weekend addendum, al27-jobs.md (63.4 nh)
 - [x] CI PASS frontier-cpu at 935e993 (log runs/al27/snt-e14-logs/ci-frontier-cpu.log)
