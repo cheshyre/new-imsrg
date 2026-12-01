@@ -167,10 +167,12 @@ struct Row2 {
 };
 
 /// Returns the one-body elements (a >= b over the ascending valence orbits)
-/// that survive the threshold.
+/// that survive the threshold. With `absolute` (SntCutoff::kAbsolute) an
+/// element the devel rule drops is still kept iff |v| >= `abs_threshold`.
 std::vector<Row1> CollectTokyoOneBody(const op::Operator& op,
                                       const ValenceNumbering& num,
-                                      double norm1b, bool fork, bool absolute) {
+                                      double norm1b, bool fork, bool absolute,
+                                      double abs_threshold) {
   const ModelSpace& ms = op.model_space();
   std::vector<Row1> one;
   for (const OrbitIndex a : ms.partition().valence())
@@ -180,7 +182,7 @@ std::vector<Row1> CollectTokyoOneBody(const op::Operator& op,
       if (fork) {
         if (std::abs(obme) < 1.0e-7) continue;
       } else if (std::abs(obme) < 1.0e-7 * norm1b || norm1b < 1.0e-8) {
-        if (!absolute || std::abs(obme) < 1.0e-9) continue;
+        if (!absolute || std::abs(obme) < abs_threshold) continue;
       }
       one.push_back({num.file_index[static_cast<std::size_t>(a.value())],
                      num.file_index[static_cast<std::size_t>(b.value())],
@@ -190,18 +192,20 @@ std::vector<Row1> CollectTokyoOneBody(const op::Operator& op,
 }
 
 /// Returns the two-body elements that survive the threshold, in imsrg++
-/// iteration order.
+/// iteration order. With `absolute` (SntCutoff::kAbsolute) an element the
+/// devel rule or norm gate drops is still kept iff |v| >= `abs_threshold`.
 std::vector<Row2> CollectTokyoTwoBody(const op::Operator& op,
                                       ValenceWriteMode mode,
                                       const ValenceNumbering& num,
                                       const std::vector<bool>& is_valence,
-                                      double norm2b, bool fork, bool absolute) {
+                                      double norm2b, bool fork, bool absolute,
+                                      double abs_threshold) {
   std::vector<Row2> two;
   const bool gate = fork || norm2b >= 1.0e-7;
   if (gate || absolute) {
     ForEachValenceTbme(op, mode, is_valence, [&](const TbmeRecord& r) {
       if (!fork && (!gate || std::abs(r.value) < norm2b * 1.0e-7) &&
-          (!absolute || std::abs(r.value) < 1.0e-9))
+          (!absolute || std::abs(r.value) < abs_threshold))
         return;
       auto idx = [&](OrbitIndex o) {
         return num.file_index[static_cast<std::size_t>(o.value())];
@@ -315,9 +319,11 @@ void WriteTokyo(const std::filesystem::path& path, const op::Operator& op,
 
   const bool absolute = !fork && options.cutoff == SntCutoff::kAbsolute;
   const std::vector<Row1> one =
-      CollectTokyoOneBody(op, num, norm1b, fork, absolute);
+      CollectTokyoOneBody(op, num, norm1b, fork, absolute,
+                          options.absolute_threshold);
   const std::vector<Row2> two = CollectTokyoTwoBody(
-      op, options.mode, num, is_valence, norm2b, fork, absolute);
+      op, options.mode, num, is_valence, norm2b, fork, absolute,
+      options.absolute_threshold);
 
   std::ofstream out = OpenForWriting(path);
   WriteProvenance(out, options);

@@ -354,8 +354,12 @@ void VisitSchema(Config& c, Visitor&& v) {
   v.Field(KeyInfo{"output.snt_cutoff",
                   ".snt thresholds (imsrg-devel writer): devel = relative "
                   "cuts; absolute = also keep every element >= 1e-9",
-                  "devel"},
+                  "absolute"},
           c.output.snt_cutoff);
+  v.Field(KeyInfo{"output.snt_cutoff_threshold",
+                  "threshold of snt_cutoff = absolute (finite, > 0)",
+                  "1e-14"},
+          c.output.snt_cutoff_threshold);
   v.Field(KeyInfo{"output.write_omega", "write Omega operators", "false"},
           c.output.write_omega);
   v.Field(KeyInfo{"output.omega_format",

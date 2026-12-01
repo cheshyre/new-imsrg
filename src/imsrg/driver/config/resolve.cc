@@ -427,6 +427,14 @@ void DeriveImsrgDefaults(const RawTree& tree, RunConfig& cfg) {
     cfg.imsrg.step.domega = 0.2;
   }
 
+  // The fork writer has fixed thresholds: without an explicit
+  // output.snt_cutoff the "absolute" default does not apply (V-64 only
+  // rejects an explicit "absolute").
+  if (EffectiveCompatOptions(cfg.run).tokyo_writer_fork_79e9330 &&
+      !tree.contains("output.snt_cutoff")) {
+    cfg.output.snt_cutoff = io::SntCutoff::kDevel;
+  }
+
   if (!tree.contains("imsrg.steps"))
     cfg.imsrg.steps = cfg.valence.has_valence_space() ? 2 : 1;
 

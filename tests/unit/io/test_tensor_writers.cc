@@ -215,6 +215,7 @@ struct Synth {
 io::TensorTokyoOptions SynthOptions(io::TokyoFormat f) {
   io::TensorTokyoOptions o;
   o.format = f;
+  o.cutoff = io::SntCutoff::kDevel;  // the tests compare imsrg-devel output
   o.file_2n = "/some/dir/nn.me2j.gz";
   o.file_3n = "none";
   o.e1max = 2;
@@ -296,6 +297,7 @@ TEST(TensorTokyoCutoff, AbsoluteKeepsElementsAboveOneNano) {
   io::TensorTokyoOptions o = SynthOptions(io::TokyoFormat::kDevel);
   const auto d = Lines(Write(s.op, o));
   o.cutoff = io::SntCutoff::kAbsolute;
+  o.absolute_threshold = 1.0e-9;
   const auto a = Lines(Write(s.op, o));
   // One-body count line is line 15; rows follow, then the two-body block.
   EXPECT_EQ(d[15], "2 0 16");
@@ -334,6 +336,7 @@ TEST(TensorTokyoCutoff, AbsoluteBypassesTheTwoBodyGateAndFormatQuirk) {
   io::TensorTokyoOptions o = SynthOptions(io::TokyoFormat::kDevel);
   const auto d = Lines(Write(op, o));
   o.cutoff = io::SntCutoff::kAbsolute;
+  o.absolute_threshold = 1.0e-9;
   const auto a = Lines(Write(op, o));
   ASSERT_EQ(d.size(), 17u);
   EXPECT_EQ(d[15], "0 0 16");
@@ -347,11 +350,38 @@ TEST(TensorTokyoCutoff, AbsoluteBypassesTheTwoBodyGateAndFormatQuirk) {
   EXPECT_EQ(a[18], "   1    1    1    1      0    2   0.0000000050000000");
 }
 
+TEST(TensorTokyoCutoff, AbsoluteThresholdLowersTheTwoBodyRule) {
+  Synth s;
+  io::TensorTokyoOptions o = SynthOptions(io::TokyoFormat::kDevel);
+  const auto d = Lines(Write(s.op, o));
+  o.cutoff = io::SntCutoff::kAbsolute;
+  const auto base = Lines(Write(s.op, o));  // default threshold 1e-14
+  EXPECT_EQ(o.absolute_threshold, 1.0e-14);
+  // Add a two-body element between 1e-14 and 1e-9: devel and a 1e-9
+  // threshold drop it, the default keeps it.
+  const auto& tb = s.ms->two_body();
+  const ChannelIndex c0 = tb.channel_of(s.pd3, s.pd3, TwoJ{0});
+  const ChannelIndex c2 = tb.channel_of(s.pd3, s.pd3, TwoJ{4});
+  s.op.two_body().set(c0, c2, *tb.local_index(c0, tb.ket_index(s.pd3, s.pd3)),
+                      *tb.local_index(c2, tb.ket_index(s.pd3, s.pd3)),
+                      4.0e-12);
+  s.op.SyncToDevice();
+  io::TensorTokyoOptions dev = o;
+  dev.cutoff = io::SntCutoff::kDevel;
+  EXPECT_EQ(Lines(Write(s.op, dev)), d);
+  o.absolute_threshold = 1.0e-9;
+  EXPECT_EQ(Lines(Write(s.op, o)), base);
+  o.absolute_threshold = 1.0e-14;
+  const auto a = Lines(Write(s.op, o));
+  EXPECT_EQ(a.size(), base.size() + 1);
+}
+
 TEST(TensorTokyoCutoff, ForkFormatIgnoresTheCutoff) {
   Synth s;
   io::TensorTokyoOptions o = SynthOptions(io::TokyoFormat::kFork79e9330);
   const std::string d = Write(s.op, o);
   o.cutoff = io::SntCutoff::kAbsolute;
+  o.absolute_threshold = 1.0e-9;
   EXPECT_EQ(Write(s.op, o), d);
 }
 

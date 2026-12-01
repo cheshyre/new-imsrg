@@ -5,6 +5,8 @@
 // (design/16 run.compat_*, design/50 section 5).
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <string_view>
 
@@ -171,6 +173,39 @@ TEST(Compat, transform_output_name_uses_effective_options) {
             std::filesystem::path("out/int_TCM.snt"));
 }
 
+TEST(SntCutoff, ReachesTheTensorWriterThroughWriteTensorSnt) {
+  auto write = [](const std::string& key, const std::string& tag) {
+    RunConfig c = ResolveOutput(key).config;
+    pipeline::OperatorFrame frame;
+    frame.ms_bare = basis::ModelSpace::FromNames({.emax = 2, .lmax = 2}, 16.0,
+                                                 "O16", "sd-shell");
+    frame.mass_number = 16;
+    op::OperatorSpec spec;
+    spec.rank_J = 2;
+    op::Operator O(frame.ms_bare, spec);
+    const auto valence = frame.ms_bare->partition().valence();
+    // A one-body element between the default threshold and 1e-9 (and no
+    // other element): only the absolute mode writes a row.
+    O.one_body().set_element(valence[0], valence[0], 1.0e-12);
+    O.SyncToDevice();
+    const std::filesystem::path path =
+        std::filesystem::temp_directory_path() / ("imsrg_snt_cutoff_" + tag);
+    pipeline::WriteTensorSnt(path, O, c, frame);
+    std::ifstream in(path);
+    std::string text((std::istreambuf_iterator<char>(in)),
+                     std::istreambuf_iterator<char>());
+    std::error_code ec;
+    std::filesystem::remove(path, ec);
+    return text;
+  };
+  const std::string def = write("", "def");
+  const std::string dev = write("snt_cutoff = \"devel\"", "dev");
+  const std::string hi = write("snt_cutoff_threshold = 1.0e-9", "hi");
+  EXPECT_NE(def.find("0.0000000000010000"), std::string::npos);
+  EXPECT_EQ(dev.find("0.0000000000010000"), std::string::npos);
+  EXPECT_EQ(hi.find("0.0000000000010000"), std::string::npos);
+}
+
 }  // namespace
 }  // namespace imsrg::driver
 
@@ -190,11 +225,16 @@ ResolveResult ResolveOutput(const std::string& lines,
   return Resolve(tree, ResolveOptions{false, false});
 }
 
-TEST(SntCutoff, DefaultIsDevelAndAbsoluteRoundTrips) {
+TEST(SntCutoff, DefaultIsAbsoluteAndDevelRoundTrips) {
   const ResolveResult def = ResolveOutput("");
-  EXPECT_EQ(def.config.output.snt_cutoff, io::SntCutoff::kDevel);
-  EXPECT_NE(ToToml(def.config, false).find("snt_cutoff = \"devel\""),
+  EXPECT_EQ(def.config.output.snt_cutoff, io::SntCutoff::kAbsolute);
+  EXPECT_EQ(def.config.output.snt_cutoff_threshold, 1.0e-14);
+  EXPECT_NE(ToToml(def.config, false).find("snt_cutoff = \"absolute\""),
             std::string::npos);
+  const ResolveResult cust = ResolveOutput("snt_cutoff_threshold = 1.0e-12");
+  EXPECT_EQ(cust.config.output.snt_cutoff_threshold, 1.0e-12);
+  const ResolveResult dev = ResolveOutput("snt_cutoff = \"devel\"");
+  EXPECT_EQ(dev.config.output.snt_cutoff, io::SntCutoff::kDevel);
   const ResolveResult abs = ResolveOutput("snt_cutoff = \"absolute\"");
   EXPECT_EQ(abs.config.output.snt_cutoff, io::SntCutoff::kAbsolute);
   const std::string text = ToToml(abs.config, false);
@@ -214,9 +254,14 @@ TEST(SntCutoff, AbsoluteIsRejectedWithTheForkWriter) {
   const ResolveResult r = ResolveOutput("snt_cutoff = \"absolute\"",
                                         "compat = \"imsrg_fork_79e9330\"");
   EXPECT_TRUE(HasIssueWith(r.issues, "output.snt_cutoff", "imsrg-devel"));
-  // The devel default is fine with the fork writer.
+  // Without the key the fork writer keeps its fixed thresholds (the
+  // "absolute" default does not apply) and the config is valid.
   const ResolveResult ok = ResolveOutput("", "compat = \"imsrg_fork_79e9330\"");
   EXPECT_FALSE(HasIssueWith(ok.issues, "output.snt_cutoff", ""));
+  EXPECT_EQ(ok.config.output.snt_cutoff, io::SntCutoff::kDevel);
+  const ResolveResult dev = ResolveOutput("snt_cutoff = \"devel\"",
+                                          "compat = \"imsrg_fork_79e9330\"");
+  EXPECT_FALSE(HasIssueWith(dev.issues, "output.snt_cutoff", ""));
 }
 
 TEST(SntCutoff, HashesDoNotDependOnIt) {
@@ -230,7 +275,9 @@ TEST(SntCutoff, HashesDoNotDependOnIt) {
 }
 
 TEST(SntCutoff, ReachesTheWriterOptions) {
-  RunConfig c = ResolveOutput("snt_cutoff = \"absolute\"").config;
+  RunConfig c =
+      ResolveOutput("snt_cutoff = \"absolute\"\nsnt_cutoff_threshold = 1.0e-12")
+          .config;
   pipeline::OperatorFrame frame;
   frame.ms_bare = basis::ModelSpace::FromNames({.emax = 2, .lmax = 2}, 16.0,
                                                "O16", "sd-shell");
@@ -238,6 +285,43 @@ TEST(SntCutoff, ReachesTheWriterOptions) {
                 c, frame, io::ValenceWriteMode::kHamiltonian)
                 .cutoff,
             io::SntCutoff::kAbsolute);
+  EXPECT_EQ(pipeline::MakeValenceWriteOptions(
+                c, frame, io::ValenceWriteMode::kHamiltonian)
+                .absolute_threshold,
+            1.0e-12);
+}
+
+TEST(SntCutoff, ReachesTheTensorWriterThroughWriteTensorSnt) {
+  auto write = [](const std::string& key, const std::string& tag) {
+    RunConfig c = ResolveOutput(key).config;
+    pipeline::OperatorFrame frame;
+    frame.ms_bare = basis::ModelSpace::FromNames({.emax = 2, .lmax = 2}, 16.0,
+                                                 "O16", "sd-shell");
+    frame.mass_number = 16;
+    op::OperatorSpec spec;
+    spec.rank_J = 2;
+    op::Operator O(frame.ms_bare, spec);
+    const auto valence = frame.ms_bare->partition().valence();
+    // A one-body element between the default threshold and 1e-9 (and no
+    // other element): only the absolute mode writes a row.
+    O.one_body().set_element(valence[0], valence[0], 1.0e-12);
+    O.SyncToDevice();
+    const std::filesystem::path path =
+        std::filesystem::temp_directory_path() / ("imsrg_snt_cutoff_" + tag);
+    pipeline::WriteTensorSnt(path, O, c, frame);
+    std::ifstream in(path);
+    std::string text((std::istreambuf_iterator<char>(in)),
+                     std::istreambuf_iterator<char>());
+    std::error_code ec;
+    std::filesystem::remove(path, ec);
+    return text;
+  };
+  const std::string def = write("", "def");
+  const std::string dev = write("snt_cutoff = \"devel\"", "dev");
+  const std::string hi = write("snt_cutoff_threshold = 1.0e-9", "hi");
+  EXPECT_NE(def.find("0.0000000000010000"), std::string::npos);
+  EXPECT_EQ(dev.find("0.0000000000010000"), std::string::npos);
+  EXPECT_EQ(hi.find("0.0000000000010000"), std::string::npos);
 }
 
 }  // namespace

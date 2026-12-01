@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <exception>
 #include <filesystem>
@@ -633,6 +634,11 @@ void Checker::Output() {
   if (s.find('/') != std::string::npos || s.find('\\') != std::string::npos) {
     AddError("V-63", "output.stem",
              "output.stem '" + s + "' must not contain path separators");
+  }
+  if (!std::isfinite(cfg_.output.snt_cutoff_threshold) ||
+      cfg_.output.snt_cutoff_threshold <= 0.0) {
+    AddError("V-65", "output.snt_cutoff_threshold",
+             "output.snt_cutoff_threshold must be finite and > 0");
   }
   if (cfg_.output.snt_cutoff != io::SntCutoff::kDevel &&
       EffectiveCompatOptions(cfg_.run).tokyo_writer_fork_79e9330) {

@@ -562,7 +562,10 @@ struct OutputConfig {
   ValenceFileFormat valence_file_format = ValenceFileFormat::kTokyo;
   /// Threshold policy of the imsrg-devel format `.snt` writers
   /// (`output.snt_cutoff`; not part of any checkpoint/preparation hash).
-  io::SntCutoff snt_cutoff = io::SntCutoff::kDevel;
+  io::SntCutoff snt_cutoff = io::SntCutoff::kAbsolute;
+  /// Threshold of `snt_cutoff = "absolute"` (`output.snt_cutoff_threshold`;
+  /// finite, > 0; not hashed).
+  double snt_cutoff_threshold = 1.0e-14;
   bool write_omega = false;
   /// Format of the Omega files of `write_omega`.
   OperatorFileKind omega_format = OperatorFileKind::kNative;
