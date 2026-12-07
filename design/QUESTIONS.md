@@ -1699,3 +1699,29 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   identical; the production superset check found no such case); no test that the cutoff reaches the
   tensor writer through `WriteTensorSnt` or uses a NaN norm; `CollectTokyo*` docstrings and the Python
   `ValenceWriteOptions` binding do not mention the cutoff. **Assumed:** fix later. **Done** (feature/snt-cutoff-default): default `"absolute"` (threshold now `output.snt_cutoff_threshold`, 1e-14), exception documented in `snt_cutoff.h`, design/16 and the writer docstrings, `WriteTensorSnt` test, Python `SntCutoff`/`cutoff`/`absolute_threshold`. (NaN-norm test not added.)
+
+## Added on the laptop (move back from Frontier, 2026-12-08)
+
+* **LT-1** (orchestrator, first `tools/ci.sh dev-openmp` on the Mac since 2026-11-26) - develop
+  d20d187 fails the build step on the Mac: Apple clang 21.0.0 (CLT, `-Werror`) reports
+  `tensor_terms.cc:454:6: error: function 'Comm122stGemm' is not needed and will not be emitted
+  [-Werror,-Wunneeded-internal-declaration]`. The function (anonymous namespace, added in 9d58737 on
+  Frontier) is called only inside `if constexpr (exec::kDeviceKernels)`, which host builds discard;
+  GCC (`frontier-cpu`) has no such warning, so Frontier CI never saw it. A keep-going build
+  (`ninja -k 0`) found no other error (657 of 743 remaining targets built; the rest depend on
+  `imsrg_commutator`). Logs: `$IMSRG_WORK/ci-develop-d20d187-mac.log`,
+  `$IMSRG_WORK/build-k0-d20d187-mac.log`. **Fix:** `[[maybe_unused]]` on the definition
+  (feature/laptop-apple-clang); the HIP build still calls it.
+* **LT-2** (orchestrator, `tools/lint.sh` on the Mac, 2026-12-08) - The clang-tidy naming check
+  (Homebrew clang-tidy 23.1.5; the venv's pinned 23.1.4 wheel is not installed, owner decision)
+  reports 101 findings on feature/laptop-apple-clang (= develop d20d187 + LT-1), all in lines
+  written after the last recorded clean run (7bfba4e, 2026-11-17, same Homebrew 23.1.5, checked
+  with `git blame`), so they are not a version-gap effect: the check was not kept clean during the
+  Frontier work (M15 tensors, 27Al). Kinds: 40 local constants, 20 local variables, 13 parameters,
+  5 public members (physics names missing from `tools/physics_symbols.txt`: `J4`, `J4min`, `hZ`,
+  `hX`, `G`, `Ja`, `Jb`, `sixjL`, `mP`..`mS`, `dTz`, ...) and 23 methods (accessor-style snake_case
+  names missing from the `.clang-tidy` allowlist: `values`, `checksum`, `lifted_kets`,
+  `comm122_lists`, `is_tensor`, `rank_J`, ...); 37 in `commutator/kernels/tensor_ph.cc`. Log:
+  `$IMSRG_WORK/lint-17e8eb0-mac.log`. Not a CI gate (lint is outside `tools/ci.sh`, D42).
+  **Assumed:** a later style task extends the symbol list and the allowlist where the names are
+  physics or accessors, and renames the rest.
