@@ -8,7 +8,8 @@ Flows: one MI250X GCD each (`tools/al27/flows_chain.sh`), emax-14 preparation, e
 native Omegas, one rank per GCD (`tools/al27/farm_sweep.sh`, `BACKEND=hip`). Run directories (not
 in git): `$IMSRG_WORK/runs/al27/{v1,v2,v3}/<H>/` (flows), `.../farm-native/` (2415 `.snt` per
 farm; for v2/v3 the complete rewrites `.../farm-native-full/` (>= 1e-9) and `.../farm-native-e14/`
-(>= 1e-14, used in sections 4 and 5), section 1), `$IMSRG_WORK/runs/al27/scan/` (section 3). Differences: `tools/al27/diff_variants.py`:
+(>= 1e-14, used in sections 4 and 5), section 1; the v2/v3 `farm-native` and `farm-native-full`
+sets were deleted on 2026-12-07 at the owner's request, `farm-native-e14` is canonical), `$IMSRG_WORK/runs/al27/scan/` (section 3). Differences: `tools/al27/diff_variants.py`:
 absolute |Δ| for every element; relative |Δ|/|ref| only for |ref| >= 1e-6 (owner's rule); the
 per-column tables repeat the relative maximum and the count above 1e-3 for the sizeable elements
 with |ref| >= 1e-3 (with the number of such elements), because the relative maxima over elements
