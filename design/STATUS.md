@@ -2,6 +2,18 @@
 
 ## Current state (keep this section up to date)
 
+* **Back on the owner's Mac (2026-12-07/08; HANDOFF.md of the archive):** OLCF Frontier is not
+  reachable (no ssh, no Slurm). Layout: `$IMSRG_WORK` = the unpacked handoff tree, hub
+  `$IMSRG_WORK/hub.git` (from the hub bundle; develop d20d187), integrator's clone and agent clones
+  re-pointed to it, inputs and goldens from the archive's `test-data/`, Kokkos and the venv in the
+  default `~/.cache/imsrg-deps` (no pinned lint wheels: Homebrew clang-format and clang-tidy 23.1.5,
+  owner decision); environment in `.claude/settings.local.json` and `$IMSRG_WORK/env.sh`. The
+  three kept pre-weekend leftovers are hub branches `feature/al27-alf1-odd-rank` (with 2afe0a2),
+  `scratch/al27-gpu-test` and `feature/al27-pipeline-checkpoint-opbin-wip` (undecided). First Mac
+  CI found one Apple-clang-only error (LT-1, fixed by feature/laptop-apple-clang; then CI PASS
+  dev-openmp: 1393 unit, 104 integration, 20 MPI, 150 Python); `tools/lint.sh` reports 101 naming
+  findings, all newer than its last clean run (LT-2). The 27Al data
+  stay in `runs/al27` on Frontier; emax-10 production and `frontier-*` CI wait for Frontier.
 * **27Al weekend run (done, 2026-11-26 22:00 to 2026-11-30 10:00 EST; report
   `design/reports/2026-11-27-weekend.md`):** v1 (fork compat) reproduces every archived `.snt`
   element (≤ 1e-9 native, ≤ 1e-6 ME2JP Omegas; `design/benchmarks/al27-v1-farm.md`); v2 (default,
@@ -12,7 +24,8 @@
   `design/benchmarks/al27-farm.md`), NAT |occupation| default, D72 tensor norm, restarts from
   `prepared/` H_0 with a SIGTERM checkpoint (bit-identical at emax 10, `al27-restart.md`). Results
   and one tarball per variant in `$IMSRG_WORK/runs/al27/`. ~356 node-hours. **2026-11-30:** v2/v3
-  farms rerun with `output.snt_cutoff = "absolute"` into `farm-native-full` (complete .snt files; only
+  farms rerun with `output.snt_cutoff = "absolute"` into `farm-native-full` (deleted 2026-12-07 with
+  the first `farm-native` sets, owner's request; complete .snt files; only
   TCM gained material elements, ≤ 1.06e-3; tarballs rebuilt; +64 nh). **2026-12-01:** D79 default
   (absolute, threshold 1e-14): v2/v3 rerun into `farm-native-e14` (the canonical v2/v3 sets; +1,805
   rows in [1e-12, 1e-9); tarballs rebuilt; +63 nh). Next: the owner's

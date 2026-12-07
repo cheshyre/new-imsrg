@@ -162,7 +162,7 @@ Under `/lustre/orion/nph123/scratch/mheinz/imsrg/runs/al27/<v1|v2|v3>/<H>/`:
   `<H>_me2jp_omega_NNN.{me1j,me2jp.bin}` (float32) with manifests `*_omegas*.toml`; occupation and
   basis files; `checkpoint/` (with the prepared H_0). The responses can be recomputed from these with
   `run.task = "transform"` (`tools/al27/farm_sweep.sh`).
-* Superseded v2/v3 response sets: `farm-native` (devel writer cut) and `farm-native-full` (cut-off
-  1e-9); both are exact subsets of the files here.
+* Superseded v2/v3 response sets `farm-native` (devel writer cut) and `farm-native-full` (cut-off
+  1e-9), both exact subsets of the files here, were deleted on 2026-12-07 at the owner's request.
 * Full tarballs of each variant tree: `al27_v1.tar.zst`, `al27_v2.tar.zst`, `al27_v3.tar.zst`
   (sha256 in `al27_tarballs.sha256`).

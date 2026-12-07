@@ -11,24 +11,32 @@ we do not port it line by line.
   Open questions: `design/QUESTIONS.md`.
 * Reference code (READ-ONLY, never modify, never build in place):
   `$IMSRG_REFERENCE_ROOT/imsrg-devel`. Analyses of it, with file:line citations:
-  `design/reference/01..05-*.md`. (Paths like `/Users/cheshyre/Downloads/...` in older documents
-  are the Mac locations before the move to Frontier, 2026-11-26.)
-* Big test inputs (never copy them into the repo), in `$IMSRG_WORK/inputs/`:
+  `design/reference/01..05-*.md`. (Paths like `/Users/cheshyre/Downloads/new-imsrg` in older
+  documents are the Mac locations before the move to Frontier, 2026-11-26; `/lustre/...` and
+  `/ccs/...` paths are Frontier locations, kept as provenance.)
+* Big test inputs (never copy them into the repo), in `$IMSRG_TEST_DATA_DIR` (Frontier:
+  `$IMSRG_WORK/inputs/`):
   * 2N: `VNN_N3LO_EM500_lambda_1.80_hw16.00_emax_14.me2j.gz` → `file2e1max=14 file2e2max=28 file2lmax=14 hw=16`
   * 3N: `NO2B_ThBME_N2LO_cE_NonLocal4_394_IS_hw16_ms6_12_18.stream.bin` → `3bme_type=no2b file3e1max=6 file3e2max=12 file3e3max=18 hw=16`
-* **Layout on OLCF Frontier** (variables from `~/.bashrc`): `$IMSRG_HUB` bare hub repository (all
-  branches); `$IMSRG_WORK/main` the integrator's clone (remotes `origin` = hub, `github`);
-  `$IMSRG_WORK/agents/<name>` one clone per code-writing agent; `$IMSRG_REFERENCE_ROOT` reference
-  material (imsrg-devel, plans, SHA files, D35 goldens); `$IMSRG_WORK/golden-generated` the
-  generated goldens; `$IMSRG_DEPS_PREFIX` Kokkos installs and the venv; `$CCACHE_DIR`.
+* **Layout** (the owner's Mac since 2026-12-08; variables from `.claude/settings.local.json` or
+  `$IMSRG_WORK/env.sh`; on OLCF Frontier, 2026-11-26 to 2026-12-07, from `~/.bashrc`):
+  `$IMSRG_HUB` bare hub repository (all branches; Mac: `$IMSRG_WORK/hub.git`); `$IMSRG_WORK/main`
+  the integrator's clone (remotes `origin` = hub, `github`); `$IMSRG_WORK/agents/<name>` one clone
+  per code-writing agent; `$IMSRG_REFERENCE_ROOT` reference material (imsrg-devel, plans, SHA
+  files, D35 goldens); `$IMSRG_TEST_DATA_DIR` the big inputs; `$IMSRG_WORK/golden-generated` the
+  generated goldens; `$IMSRG_DEPS_PREFIX` Kokkos installs and the venv (Mac: the default
+  `~/.cache/imsrg-deps`); `$CCACHE_DIR` (Mac: `$IMSRG_WORK/ccache`). On the Mac, pass
+  `-DIMSRG_TEST_DATA_DIR=$IMSRG_TEST_DATA_DIR -DIMSRG_GENERATED_GOLDEN_DIR=$IMSRG_WORK/golden-generated`
+  to the first `cmake --preset dev-openmp` of a build tree; `tools/ci.sh` reuses the cache.
 
 ## Golden rules
 
 1. **Git goes through the hub.** Agents push only their own feature branch to the hub
    (`git push -u origin HEAD` from their clone) and never touch GitHub or git remotes. Only the
    integrator (main session or owner, `IMSRG_INTEGRATOR=1`) commits in `$IMSRG_WORK/main`, merges
-   into `develop` (`--no-ff`, after `tools/ci.sh frontier-cpu` passes on the merged result) and
-   pushes `develop` to the hub and GitHub; hooks enforce this. Never commit to or push `main`.
+   into `develop` (`--no-ff`, after `tools/ci.sh dev-openmp` passes on the merged result;
+   `frontier-cpu` on Frontier) and pushes `develop` to the hub and, with the owner's OK, to GitHub;
+   hooks enforce this. Never commit to or push `main`.
    Branches: `feature/<milestone>-<topic>` cut from `develop`. Never force-push, never rewrite
    published history. Never use bare `git stash`; use WIP commits.
 2. **Tests gate everything.** No merge without unit tests. Numerics must match imsrg-devel (or the
@@ -61,6 +69,10 @@ we do not port it line by line.
     `/lustre/orion/nph123/scratch/mheinz`, never in `/ccs/home`.
 
 ## Build and test (details in `design/20-build-and-tooling.md`; Frontier: section 9 there)
+
+On the Mac (since 2026-12-08) builds and tests run locally: `tools/ci.sh` (default preset
+`dev-openmp`) is the pre-merge check; `tools/lint.sh` uses Homebrew's clang-tidy when the venv has
+none. Frontier is not reachable at present; the rest of this section applies there only.
 
 On Frontier everything heavy runs on a compute node of a running allocation named `imsrg`
 (`salloc -A nph123 -N 1 -t 02:00:00 -J imsrg --no-shell`; several agents share it with
