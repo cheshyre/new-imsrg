@@ -451,10 +451,15 @@ IMSRG_FORCEINLINE_FUNCTION void Comm122stElement(
 /// with s = sqrt2 for an equal-orbit ket (the unnormalized elements), which is
 /// the element-wise formula of Comm122stElement regrouped (summation order
 /// differs). Four grouped device GEMM calls; scratch: four Z-sized buffers.
-void Comm122stGemm(const op::Operator& X, const op::Operator& Y,
-                   op::Operator& Z, const OneBodyArgs& a, const Comm122Args& k,
-                   const basis::TwoBodyTableView& tb, const BlockRows& rows,
-                   const basis::TwoBodyChannels& tbh, int hZ) {
+/// Called only when exec::kDeviceKernels (host builds discard the call, and
+/// Apple clang's -Wunneeded-internal-declaration would fire without the
+/// attribute).
+[[maybe_unused]] void Comm122stGemm(const op::Operator& X,
+                                    const op::Operator& Y, op::Operator& Z,
+                                    const OneBodyArgs& a, const Comm122Args& k,
+                                    const basis::TwoBodyTableView& tb,
+                                    const BlockRows& rows,
+                                    const basis::TwoBodyChannels& tbh, int hZ) {
   const auto nchan = static_cast<std::size_t>(tbh.num_channels());
   std::vector<std::int64_t> kofs(nchan + 1, 0);
   std::vector<std::int64_t> lofs(nchan + 1, 0);

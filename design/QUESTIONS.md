@@ -1699,3 +1699,16 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   identical; the production superset check found no such case); no test that the cutoff reaches the
   tensor writer through `WriteTensorSnt` or uses a NaN norm; `CollectTokyo*` docstrings and the Python
   `ValenceWriteOptions` binding do not mention the cutoff. **Assumed:** fix later. **Done** (feature/snt-cutoff-default): default `"absolute"` (threshold now `output.snt_cutoff_threshold`, 1e-14), exception documented in `snt_cutoff.h`, design/16 and the writer docstrings, `WriteTensorSnt` test, Python `SntCutoff`/`cutoff`/`absolute_threshold`. (NaN-norm test not added.)
+
+## Added on the laptop (move back from Frontier, 2026-12-08)
+
+* **LT-1** (orchestrator, first `tools/ci.sh dev-openmp` on the Mac since 2026-11-26) - develop
+  d20d187 fails the build step on the Mac: Apple clang 21.0.0 (CLT, `-Werror`) reports
+  `tensor_terms.cc:454:6: error: function 'Comm122stGemm' is not needed and will not be emitted
+  [-Werror,-Wunneeded-internal-declaration]`. The function (anonymous namespace, added in 9d58737 on
+  Frontier) is called only inside `if constexpr (exec::kDeviceKernels)`, which host builds discard;
+  GCC (`frontier-cpu`) has no such warning, so Frontier CI never saw it. A keep-going build
+  (`ninja -k 0`) found no other error (657 of 743 remaining targets built; the rest depend on
+  `imsrg_commutator`). Logs: `$IMSRG_WORK/ci-develop-d20d187-mac.log`,
+  `$IMSRG_WORK/build-k0-d20d187-mac.log`. **Fix:** `[[maybe_unused]]` on the definition
+  (feature/laptop-apple-clang); the HIP build still calls it.
