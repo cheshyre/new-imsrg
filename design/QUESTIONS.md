@@ -1712,3 +1712,16 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   `imsrg_commutator`). Logs: `$IMSRG_WORK/ci-develop-d20d187-mac.log`,
   `$IMSRG_WORK/build-k0-d20d187-mac.log`. **Fix:** `[[maybe_unused]]` on the definition
   (feature/laptop-apple-clang); the HIP build still calls it.
+* **LT-2** (orchestrator, `tools/lint.sh` on the Mac, 2026-12-08) - The clang-tidy naming check
+  (Homebrew clang-tidy 23.1.5; the venv's pinned 23.1.4 wheel is not installed, owner decision)
+  reports 101 findings on feature/laptop-apple-clang (= develop d20d187 + LT-1), all in lines
+  written after the last recorded clean run (7bfba4e, 2026-11-17, same Homebrew 23.1.5, checked
+  with `git blame`), so they are not a version-gap effect: the check was not kept clean during the
+  Frontier work (M15 tensors, 27Al). Kinds: 40 local constants, 20 local variables, 13 parameters,
+  5 public members (physics names missing from `tools/physics_symbols.txt`: `J4`, `J4min`, `hZ`,
+  `hX`, `G`, `Ja`, `Jb`, `sixjL`, `mP`..`mS`, `dTz`, ...) and 23 methods (accessor-style snake_case
+  names missing from the `.clang-tidy` allowlist: `values`, `checksum`, `lifted_kets`,
+  `comm122_lists`, `is_tensor`, `rank_J`, ...); 37 in `commutator/kernels/tensor_ph.cc`. Log:
+  `$IMSRG_WORK/lint-17e8eb0-mac.log`. Not a CI gate (lint is outside `tools/ci.sh`, D42).
+  **Assumed:** a later style task extends the symbol list and the allowlist where the names are
+  physics or accessors, and renames the rest.
