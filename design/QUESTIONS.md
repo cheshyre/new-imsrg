@@ -1632,7 +1632,7 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   **Lead F (2026-11-30):** `output.snt_cutoff = "absolute"` (design/16 section 2.10, V-64) keeps
   every element >= 1e-9 in addition to the devel rule; the v2/v3 farms were rerun with it into
   `runs/al27/{v2,v3}/<H>/farm-native-full/` (the old `farm-native` files are exact subsets). The
-  default stays `"devel"` (WE-F-1).
+  default stays `"devel"` (WE-F-1). **Owner (2026-12-08): closed, answered by D79.**
 * **WE-D-2** (lead D, ODE stage end) - With `imsrg.method = "flow"` (dopri5) the stage-1 flow of
   the 27Al scan reached |eta| = 1e-3 at s ~ 14 but integrated on to smax = 100 at constant E0
   (|eta| hovering at 1.0e-3 +- 3e-6): the criterion appears to be checked so that values just
@@ -1725,3 +1725,26 @@ Assumptions taken (most reversible option; open for the owner or the lead):
   `$IMSRG_WORK/lint-17e8eb0-mac.log`. Not a CI gate (lint is outside `tools/ci.sh`, D42).
   **Assumed:** a later style task extends the symbol list and the allowlist where the names are
   physics or accessors, and renames the rest.
+
+### Answers (owner interview on the Mac, 2026-12-08; D80-D84)
+
+* **Agenda 1 (v1 acceptance, archive gaps):** accepted, both (D80).
+* **Agenda 2 (production variant):** v3, split 0.25, domega 0.1 (D80).
+* **Agenda 3 (v2 vs v1 tensor differences):** accepted as corrected physics (D80). **WE-E-1:**
+  yes, but later (D82).
+* **Agenda 4, WE-D-1:** closed, answered by D79 (default `"absolute"` keeps every |v| >= 1e-14).
+* **WE-D-2:** investigate the ODE stop logic against imsrg++ and fix (D82).
+* **Kept branches:** all three archived on the hub, unmerged (D81). **LT-1:** fix merged (d0fe1ad).
+  **LT-2:** small style task first (D81).
+* **WE-O-1:** (1) hash size + mtime of the interaction files; (2) / **B-T3-3:** keep `[imsrg3]` in
+  the preparation hash (owner override of the recommendation to drop it); (3) keep D72, document
+  `signed_occupation` for devel comparisons; (4) / **B-T3-5:** not fixed; (5) both parts fixed;
+  (6) `Manifest` copy/move in the cleanup task (D82).
+* **WE-F-3** NaN-norm test, **AL-B3** q → 0 limit, **AL-A-Q1** random inputs, **WE-O-2 (3)**,
+  **B-T3-4:** all in the cleanup task (D82). **B-T3-1, B-T3-2:** confirmed (D82).
+* **Frontier-only** (the owner asked to discuss each, D83): **WE-A-2** 38-76 nodes with the cost
+  model; **WE-A-3** keep TCM in the farm; **AL-E-Q2 / WE-A-1** 4-ulp device tolerance, yes;
+  **D74** first Frontier task; **AL-E-Q1** KK compile check stays.
+* **Agenda 6 (next milestone):** consolidation run first (yes); main milestone, owner verbatim:
+  "Put future major developments on hold. I need to do some clean-up and updated tooling." (D84)
+* No WE-C-* items were ever recorded (the agenda's "WE-C-*" refers to none).

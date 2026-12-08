@@ -1,64 +1,44 @@
-# Prompt for the session after the 27Al weekend run (final, 2026-11-30)
+# Prompt for the consolidation run on the Mac (written 2026-12-08)
 
-The 27Al weekend run (2026-11-26 22:00 to 2026-11-30 10:00 EST) is over; its report is
-`design/reports/2026-11-27-weekend.md` and its prompt is in the git history of this file. The next
-step is the owner's review of the results; the session below prepares and runs that review as an
-interview, then plans the next milestone.
+The owner review of the 27Al results is done (interview of 2026-12-08, D80-D84; the review prompt is
+in the git history of this file). Major developments are on hold (D84, owner verbatim: "Put future
+major developments on hold. I need to do some clean-up and updated tooling."). Start this run only
+when the owner asks for it; they may change tooling first, so re-check the toolchain notes below.
 
-**Owner pre-flight (once):**
-
-1. Start the session (Opus) on a Frontier login node in `$IMSRG_WORK/main`, on `develop`
-   (`git pull --ff-only origin develop`).
-2. Read the weekend report's Summary and `design/benchmarks/al27-variants.md` §1 first if you can.
-3. Then paste everything below the line.
+**Owner pre-flight:** start the session (Opus) in `$IMSRG_WORK/main` on the Mac (so the hooks and
+`.claude/settings.local.json` load), on `develop` (`git pull --ff-only origin develop`), then paste
+everything below the line.
 
 ---
 
-You are the orchestrator of the imsrg rewrite (C++20, Kokkos, MPI; reference imsrg++). The owner is
-present for an interview. Follow `AGENTS.md`, `CLAUDE.md` and the interview style in your memory
-(one topic at a time, recommended option first, progress bar after every round).
+You are the orchestrator of the imsrg rewrite. Follow `AGENTS.md`, `CLAUDE.md` (Mac layout; merge
+gate `tools/ci.sh dev-openmp`; GitHub only with the owner's OK) and `design/41-agent-workflow.md`.
+Frontier is unreachable: no emax-10 runs, no `frontier-*` CI. Read `design/STATUS.md` and D80-D84.
 
-## Read first (delegate big reading; keep your context small)
+## Tasks (all emax <= 6, each on its own feature branch, merged after CI)
 
-`design/STATUS.md`, `design/reports/2026-11-27-weekend.md` (all), `design/benchmarks/al27-v1-farm.md`,
-`design/benchmarks/al27-variants.md` (§1 and the conclusions), `design/benchmarks/al27-farm.md`
-§4, `design/benchmarks/al27-restart.md`, `design/benchmarks/al27-jobs.md`, the section "Added during
-the 27Al weekend" at the end of `design/QUESTIONS.md`, D61-D78.
+1. **LT-2 (first, alone):** make `tools/lint.sh` clean (101 findings, QUESTIONS.md LT-2): extend
+   `tools/physics_symbols.txt` (then `tools/gen_physics_symbols.py`) for physics names, the
+   `.clang-tidy` accessor allowlist for accessors, rename the rest.
+2. **WE-D-2:** compare `flow::OdeSolver`'s stage-end check with imsrg++ and fix it, with a test.
+3. **WE-O-1 (1), (5):** preparation hash adds size and mtime of the interaction files; `Run()`
+   clears the termination flag; `prepared_from` = the run's own directory is safe under MPI (test
+   with 2 ranks). Keep `[imsrg3]` in the hash (D82).
+4. **Cleanups (D82):** WE-F-3 NaN-norm writer test; AL-B3 analytic q -> 0 limit on the default path
+   (fork keeps its NaN); AL-A-Q1 golden scripts store their random inputs; WE-O-2 (3); B-T3-4
+   helper merge; `Manifest` copy/move; WE-O-1 (3) note in design/30 (devel comparisons set
+   `sort = "signed_occupation"`).
+5. **D64:** imsrg++ flow golden comparisons set `mixing = "linear"`; default DIIS HF tolerance
+   ~1e-10, with old vs new numbers of our own DIIS expectations recorded (check first whether any
+   of it landed already).
 
-## State (develop after the weekend; last CI PASS frontier-cpu on a41a121, 2026-11-30)
+Not in this run: WE-E-1 (later), the Frontier items of D83, any new milestone.
 
-* v1 (fork compat) reproduces every archived `.snt` element: ≤ 1e-9 (native Omegas), ≤ 1e-6
-  (ME2JP); v2 and v3 complete for both Hamiltonians; results and one tarball per variant in
-  `$IMSRG_WORK/runs/al27/` (`al27_v{1,2,3}.tar.zst`, `al27_tarballs.sha256`).
-* v3 - v2 (E0 -0.47 / +0.08 MeV; dominant operator elements a median 4-9 %) is the truncation error
-  of the unsplit Magnus(2) flow: ODE IMSRG(2) flows from the same H_0 agree with v3 to 15.5 / 2.2 keV.
-* v2 - v1 operator-side is the emulated fork bugs (M15-1, AL-F1), measured per compat option.
-* GPU production path (flows one per GCD, farm on GCDs), NAT |occupation| default, D72 tensor norm,
-  restarts from `prepared/` H_0 with a SIGTERM checkpoint (bit-identical at emax 10 on a GPU),
-  per-item farm log; ~356 node-hours used (276 in jobs, 79 in development allocations).
+## Toolchain notes (2026-12-08)
 
-## Interview agenda (ask, record answers in QUESTIONS.md and decisions as D79+)
-
-1. The v1 acceptance and the archive-gap values (ΔN2LOGO FM2p at q = 975-1050, FPhitp2/4): accepted?
-2. The variants report: is the v3-vs-v2 explanation (Magnus(2) truncation, ODE reference) convincing;
-   which variant should future production use (v3 with omega_norm_max 0.25 and domega 0.1, or a
-   smaller domega; v3's step error is 1-8 keV)?
-3. The v2-vs-v1 tensor differences (up to 0.10), measured one compat option at a time (lead E,
-   al27-variants.md §4.3, al27-variants-decomposition.md): M15-1 is the largest part at every rank
-   L >= 1 (one-body only), AL-F1 adds 1b/2b changes for odd L, the rest is ≤ 2.6e-6; scalar columns
-   differ through the flow alone. Accepted? Should the ODE flow learn to carry tensor operators
-   (WE-E-1) so the ODE check covers them?
-4. WE-D-1: should the devel tokyo writer keep TCM two-body elements below its relative threshold?
-5. Open weekend questions (WE-A-*, WE-B-*, B-T3-*, WE-C-*, WE-D-*, WE-E-1, WE-O-1, WE-O-2 (3), WE-R-*) and the items
-   deferred to after the weekend (atan device tolerance, CPU preset switch, KK compile check, AL-B3,
-   AL-A-Q1, WE-A-1 hip-run CI stopping before the integration tests); the pre-weekend leftovers
-   listed at the end of the weekend report (branch `feature/al27-alf1-odd-rank`, three agent clones
-   with unpushed work): keep or discard?
-6. The next milestone (`design/40-roadmap.md`): what follows 27Al.
-
-## Rules
-
-As in `AGENTS.md` (golden rules 1-10, emax rule, never touch main or force-push, the integrator
-merges after `tools/ci.sh frontier-cpu`). For any unattended stretch: a **recurring** upkeep
-scheduled task from the start (not self-chained one-shot reminders), self-resubmitting allocation
-chains (`tools/al27/alloc_chain.sh`), and never retire the clone of an agent that may still be resumed.
+Apple clang 21 (CLT), SDK auto-switch to MacOSX.sdk 26.5 (`cmake/ImsrgAppleSdk.cmake`), Homebrew
+cmake 4.5.0, ninja, ccache (`CCACHE_DIR=$IMSRG_WORK/ccache`), libomp, llvm 23.1.5 (clang-tidy),
+open-mpi 5.0.11; Kokkos 5.3.0 openmp/serial in `~/.cache/imsrg-deps`; the venv has no pinned lint
+wheels (Homebrew clang-format/clang-tidy 23.1.5 are used, owner decision). A new build tree needs
+`-DIMSRG_TEST_DATA_DIR=$IMSRG_TEST_DATA_DIR -DIMSRG_GENERATED_GOLDEN_DIR=$IMSRG_WORK/golden-generated`
+on its first configure. Last CI: `CI PASS dev-openmp` on develop 2415a9b (2026-12-08, ~3 min warm).
